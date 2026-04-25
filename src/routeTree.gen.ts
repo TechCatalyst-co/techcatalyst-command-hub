@@ -13,8 +13,14 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppUsersRouteImport } from './routes/_app/users'
+import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppServicesRouteImport } from './routes/_app/services'
+import { Route as AppPermissionsRouteImport } from './routes/_app/permissions'
+import { Route as AppNotificationsRouteImport } from './routes/_app/notifications'
+import { Route as AppHealthRouteImport } from './routes/_app/health'
 import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
+import { Route as AppAuditRouteImport } from './routes/_app/audit'
 import { Route as AppRegistryIndexRouteImport } from './routes/_app/registry/index'
 import { Route as AppRegistryNewRouteImport } from './routes/_app/registry/new'
 import { Route as AppRegistryServiceIdRouteImport } from './routes/_app/registry/$serviceId'
@@ -38,14 +44,44 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppUsersRoute = AppUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsRoute = AppSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppServicesRoute = AppServicesRouteImport.update({
   id: '/services',
   path: '/services',
   getParentRoute: () => AppRoute,
 } as any)
+const AppPermissionsRoute = AppPermissionsRouteImport.update({
+  id: '/permissions',
+  path: '/permissions',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppNotificationsRoute = AppNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppHealthRoute = AppHealthRouteImport.update({
+  id: '/health',
+  path: '/health',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppDashboardRoute = AppDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAuditRoute = AppAuditRouteImport.update({
+  id: '/audit',
+  path: '/audit',
   getParentRoute: () => AppRoute,
 } as any)
 const AppRegistryIndexRoute = AppRegistryIndexRouteImport.update({
@@ -68,8 +104,14 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/audit': typeof AppAuditRoute
   '/dashboard': typeof AppDashboardRoute
+  '/health': typeof AppHealthRoute
+  '/notifications': typeof AppNotificationsRoute
+  '/permissions': typeof AppPermissionsRoute
   '/services': typeof AppServicesRoute
+  '/settings': typeof AppSettingsRoute
+  '/users': typeof AppUsersRoute
   '/registry/$serviceId': typeof AppRegistryServiceIdRoute
   '/registry/new': typeof AppRegistryNewRoute
   '/registry/': typeof AppRegistryIndexRoute
@@ -78,8 +120,14 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/audit': typeof AppAuditRoute
   '/dashboard': typeof AppDashboardRoute
+  '/health': typeof AppHealthRoute
+  '/notifications': typeof AppNotificationsRoute
+  '/permissions': typeof AppPermissionsRoute
   '/services': typeof AppServicesRoute
+  '/settings': typeof AppSettingsRoute
+  '/users': typeof AppUsersRoute
   '/registry/$serviceId': typeof AppRegistryServiceIdRoute
   '/registry/new': typeof AppRegistryNewRoute
   '/registry': typeof AppRegistryIndexRoute
@@ -90,8 +138,14 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/_app/audit': typeof AppAuditRoute
   '/_app/dashboard': typeof AppDashboardRoute
+  '/_app/health': typeof AppHealthRoute
+  '/_app/notifications': typeof AppNotificationsRoute
+  '/_app/permissions': typeof AppPermissionsRoute
   '/_app/services': typeof AppServicesRoute
+  '/_app/settings': typeof AppSettingsRoute
+  '/_app/users': typeof AppUsersRoute
   '/_app/registry/$serviceId': typeof AppRegistryServiceIdRoute
   '/_app/registry/new': typeof AppRegistryNewRoute
   '/_app/registry/': typeof AppRegistryIndexRoute
@@ -102,8 +156,14 @@ export interface FileRouteTypes {
     | '/'
     | '/forgot-password'
     | '/login'
+    | '/audit'
     | '/dashboard'
+    | '/health'
+    | '/notifications'
+    | '/permissions'
     | '/services'
+    | '/settings'
+    | '/users'
     | '/registry/$serviceId'
     | '/registry/new'
     | '/registry/'
@@ -112,8 +172,14 @@ export interface FileRouteTypes {
     | '/'
     | '/forgot-password'
     | '/login'
+    | '/audit'
     | '/dashboard'
+    | '/health'
+    | '/notifications'
+    | '/permissions'
     | '/services'
+    | '/settings'
+    | '/users'
     | '/registry/$serviceId'
     | '/registry/new'
     | '/registry'
@@ -123,8 +189,14 @@ export interface FileRouteTypes {
     | '/_app'
     | '/forgot-password'
     | '/login'
+    | '/_app/audit'
     | '/_app/dashboard'
+    | '/_app/health'
+    | '/_app/notifications'
+    | '/_app/permissions'
     | '/_app/services'
+    | '/_app/settings'
+    | '/_app/users'
     | '/_app/registry/$serviceId'
     | '/_app/registry/new'
     | '/_app/registry/'
@@ -167,6 +239,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/users': {
+      id: '/_app/users'
+      path: '/users'
+      fullPath: '/users'
+      preLoaderRoute: typeof AppUsersRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings': {
+      id: '/_app/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AppSettingsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/services': {
       id: '/_app/services'
       path: '/services'
@@ -174,11 +260,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppServicesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/permissions': {
+      id: '/_app/permissions'
+      path: '/permissions'
+      fullPath: '/permissions'
+      preLoaderRoute: typeof AppPermissionsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/notifications': {
+      id: '/_app/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof AppNotificationsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/health': {
+      id: '/_app/health'
+      path: '/health'
+      fullPath: '/health'
+      preLoaderRoute: typeof AppHealthRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/dashboard': {
       id: '/_app/dashboard'
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof AppDashboardRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/audit': {
+      id: '/_app/audit'
+      path: '/audit'
+      fullPath: '/audit'
+      preLoaderRoute: typeof AppAuditRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/registry/': {
@@ -206,16 +320,28 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
+  AppAuditRoute: typeof AppAuditRoute
   AppDashboardRoute: typeof AppDashboardRoute
+  AppHealthRoute: typeof AppHealthRoute
+  AppNotificationsRoute: typeof AppNotificationsRoute
+  AppPermissionsRoute: typeof AppPermissionsRoute
   AppServicesRoute: typeof AppServicesRoute
+  AppSettingsRoute: typeof AppSettingsRoute
+  AppUsersRoute: typeof AppUsersRoute
   AppRegistryServiceIdRoute: typeof AppRegistryServiceIdRoute
   AppRegistryNewRoute: typeof AppRegistryNewRoute
   AppRegistryIndexRoute: typeof AppRegistryIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppAuditRoute: AppAuditRoute,
   AppDashboardRoute: AppDashboardRoute,
+  AppHealthRoute: AppHealthRoute,
+  AppNotificationsRoute: AppNotificationsRoute,
+  AppPermissionsRoute: AppPermissionsRoute,
   AppServicesRoute: AppServicesRoute,
+  AppSettingsRoute: AppSettingsRoute,
+  AppUsersRoute: AppUsersRoute,
   AppRegistryServiceIdRoute: AppRegistryServiceIdRoute,
   AppRegistryNewRoute: AppRegistryNewRoute,
   AppRegistryIndexRoute: AppRegistryIndexRoute,
