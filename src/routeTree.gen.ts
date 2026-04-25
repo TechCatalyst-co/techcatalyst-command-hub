@@ -9,38 +9,157 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as AppRouteImport } from './routes/_app'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppServicesRouteImport } from './routes/_app/services'
+import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
+import { Route as AppRegistryIndexRouteImport } from './routes/_app/registry/index'
+import { Route as AppRegistryNewRouteImport } from './routes/_app/registry/new'
+import { Route as AppRegistryServiceIdRouteImport } from './routes/_app/registry/$serviceId'
 
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppServicesRoute = AppServicesRouteImport.update({
+  id: '/services',
+  path: '/services',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDashboardRoute = AppDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRegistryIndexRoute = AppRegistryIndexRouteImport.update({
+  id: '/registry/',
+  path: '/registry/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRegistryNewRoute = AppRegistryNewRouteImport.update({
+  id: '/registry/new',
+  path: '/registry/new',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRegistryServiceIdRoute = AppRegistryServiceIdRouteImport.update({
+  id: '/registry/$serviceId',
+  path: '/registry/$serviceId',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/login': typeof LoginRoute
+  '/dashboard': typeof AppDashboardRoute
+  '/services': typeof AppServicesRoute
+  '/registry/$serviceId': typeof AppRegistryServiceIdRoute
+  '/registry/new': typeof AppRegistryNewRoute
+  '/registry/': typeof AppRegistryIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/login': typeof LoginRoute
+  '/dashboard': typeof AppDashboardRoute
+  '/services': typeof AppServicesRoute
+  '/registry/$serviceId': typeof AppRegistryServiceIdRoute
+  '/registry/new': typeof AppRegistryNewRoute
+  '/registry': typeof AppRegistryIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_app': typeof AppRouteWithChildren
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/login': typeof LoginRoute
+  '/_app/dashboard': typeof AppDashboardRoute
+  '/_app/services': typeof AppServicesRoute
+  '/_app/registry/$serviceId': typeof AppRegistryServiceIdRoute
+  '/_app/registry/new': typeof AppRegistryNewRoute
+  '/_app/registry/': typeof AppRegistryIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/forgot-password'
+    | '/login'
+    | '/dashboard'
+    | '/services'
+    | '/registry/$serviceId'
+    | '/registry/new'
+    | '/registry/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/forgot-password'
+    | '/login'
+    | '/dashboard'
+    | '/services'
+    | '/registry/$serviceId'
+    | '/registry/new'
+    | '/registry'
+  id:
+    | '__root__'
+    | '/'
+    | '/_app'
+    | '/forgot-password'
+    | '/login'
+    | '/_app/dashboard'
+    | '/_app/services'
+    | '/_app/registry/$serviceId'
+    | '/_app/registry/new'
+    | '/_app/registry/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AppRoute: typeof AppRouteWithChildren
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
+  LoginRoute: typeof LoginRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app': {
+      id: '/_app'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -48,11 +167,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/services': {
+      id: '/_app/services'
+      path: '/services'
+      fullPath: '/services'
+      preLoaderRoute: typeof AppServicesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/dashboard': {
+      id: '/_app/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AppDashboardRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/registry/': {
+      id: '/_app/registry/'
+      path: '/registry'
+      fullPath: '/registry/'
+      preLoaderRoute: typeof AppRegistryIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/registry/new': {
+      id: '/_app/registry/new'
+      path: '/registry/new'
+      fullPath: '/registry/new'
+      preLoaderRoute: typeof AppRegistryNewRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/registry/$serviceId': {
+      id: '/_app/registry/$serviceId'
+      path: '/registry/$serviceId'
+      fullPath: '/registry/$serviceId'
+      preLoaderRoute: typeof AppRegistryServiceIdRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
+interface AppRouteChildren {
+  AppDashboardRoute: typeof AppDashboardRoute
+  AppServicesRoute: typeof AppServicesRoute
+  AppRegistryServiceIdRoute: typeof AppRegistryServiceIdRoute
+  AppRegistryNewRoute: typeof AppRegistryNewRoute
+  AppRegistryIndexRoute: typeof AppRegistryIndexRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppDashboardRoute: AppDashboardRoute,
+  AppServicesRoute: AppServicesRoute,
+  AppRegistryServiceIdRoute: AppRegistryServiceIdRoute,
+  AppRegistryNewRoute: AppRegistryNewRoute,
+  AppRegistryIndexRoute: AppRegistryIndexRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AppRoute: AppRouteWithChildren,
+  ForgotPasswordRoute: ForgotPasswordRoute,
+  LoginRoute: LoginRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
