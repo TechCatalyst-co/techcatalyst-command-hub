@@ -47,9 +47,7 @@ function ServicesPage() {
   });
 
   const launch = (id: string, name: string) => {
-    const result = launchService(id);
-    if (result.ok) toast.success(`Launching ${name}…`);
-    else toast.error(result.error ?? `Unable to launch ${name}.`);
+    void launchService(id).then((ok) => ok && toast.success(`Launching ${name}…`));
   };
 
   return (

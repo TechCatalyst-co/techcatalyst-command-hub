@@ -62,8 +62,9 @@ function PermissionsPage() {
                       <Checkbox
                         checked={p.assignedServiceIds.includes(s.id)}
                         onCheckedChange={() => {
-                          toggleServiceAccess(p.id, s.id);
-                          toast.success("Access updated.");
+                          void toggleServiceAccess(p.id, s.id).then(
+                            (ok) => ok && toast.success("Access updated."),
+                          );
                         }}
                       />
                     </td>

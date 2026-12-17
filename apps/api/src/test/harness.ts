@@ -62,6 +62,7 @@ export async function setup() {
         else jar.set(k, v);
       }
       const text = await res.text();
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- test helper returns loose JSON
       let json: any = null;
       try {
         json = text ? JSON.parse(text) : null;

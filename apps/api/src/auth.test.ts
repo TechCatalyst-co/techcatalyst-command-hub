@@ -102,12 +102,10 @@ describe.skipIf(!hasMongo)("authentication", () => {
       fullName: "S",
       role: "read_only",
     });
-    const res = await h
-      .client()
-      .post("/api/auth/reset-password", {
-        token: h.tokenFor("short@shortpw.test"),
-        newPassword: "short",
-      });
+    const res = await h.client().post("/api/auth/reset-password", {
+      token: h.tokenFor("short@shortpw.test"),
+      newPassword: "short",
+    });
     expect(res.status).toBe(400);
   });
 });

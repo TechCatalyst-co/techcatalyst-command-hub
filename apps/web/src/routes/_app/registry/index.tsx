@@ -135,8 +135,9 @@ function RegistryPage() {
                             <AlertDialogAction
                               className="bg-alert text-destructive-foreground hover:bg-alert/90"
                               onClick={() => {
-                                archiveService(s.id);
-                                toast.success(`${s.name} disabled.`);
+                                void archiveService(s.id).then(
+                                  (ok) => ok && toast.success(`${s.name} disabled.`),
+                                );
                               }}
                             >
                               Disable service

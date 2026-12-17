@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -28,7 +29,11 @@ export const Route = createFileRoute("/_app/audit")({
 });
 
 function AuditPage() {
-  const { auditLogs, currentUser } = useStore();
+  const { auditLogs, auditCursor, loadMoreAudit, reloadAudit, currentUser } = useStore();
+  const allowed = canViewAuditLogs(currentUser);
+  useEffect(() => {
+    if (allowed) void reloadAudit();
+  }, [allowed, reloadAudit]);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
 
@@ -58,7 +63,7 @@ function AuditPage() {
       <PageHeader
         eyebrow="Security trail"
         title="Audit Logs"
-        description="Immutable record of every administrative action. Server-side enforcement comes from RLS once Cloud is wired."
+        description="Append-only record of sign-ins, launches and every administrative action, written by the API."
       />
 
       <Card className="bg-surface/60 border-border p-4 flex flex-col md:flex-row gap-3">
@@ -138,6 +143,13 @@ function AuditPage() {
           </TableBody>
         </Table>
       </Card>
+      {auditCursor && (
+        <div className="flex justify-center">
+          <Button variant="outline" onClick={() => void loadMoreAudit()}>
+            Load older entries
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

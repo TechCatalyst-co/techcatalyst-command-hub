@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { Redirect } from "@/components/Redirect";
 import { ShieldCheck, KeySquare, ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -9,6 +10,7 @@ import { useStore } from "@/lib/store";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/login")({
+  ssr: false,
   head: () => ({
     meta: [
       { title: "Sign in — TechCatalyst Command Hub" },
@@ -18,33 +20,46 @@ export const Route = createFileRoute("/login")({
   component: LoginPage,
 });
 
-const DEMO_ACCOUNTS = [
-  { email: "avery@techcatalyst.co", role: "Super Admin" },
-  { email: "jordan@techcatalyst.co", role: "Platform Admin" },
-  { email: "sasha@techcatalyst.co", role: "Support Admin" },
-  { email: "morgan@techcatalyst.co", role: "Billing Admin" },
-];
-
 function LoginPage() {
   const navigate = useNavigate();
-  const { signIn } = useStore();
-  const [email, setEmail] = useState("avery@techcatalyst.co");
-  const [password, setPassword] = useState("••••••••••••");
+  const { signIn, verifyTotp, session } = useStore();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [mfaToken, setMfaToken] = useState("");
+  const [trustDevice, setTrustDevice] = useState(false);
   const [showMfa, setShowMfa] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  if (session === "ready" || session === "mfa_enrolment_required") {
+    return <Redirect to="/dashboard" />;
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    const result = await signIn(email, password);
-    setLoading(false);
-    if (!result.ok) {
-      toast.error(result.error ?? "Sign-in failed");
-      return;
+    try {
+      if (showMfa) {
+        const res = await verifyTotp(mfaToken.trim(), trustDevice);
+        if (!res.ok) {
+          toast.error(res.error ?? "That code didn't work.");
+          return;
+        }
+      } else {
+        const result = await signIn(email, password);
+        if (!result.ok && "twoFactor" in result) {
+          setShowMfa(true);
+          return;
+        }
+        if (!result.ok) {
+          toast.error(result.error ?? "Sign-in failed");
+          return;
+        }
+      }
+      toast.success("Authenticated. Welcome to the Command Hub.");
+      navigate({ to: "/dashboard" });
+    } finally {
+      setLoading(false);
     }
-    toast.success("Authenticated. Welcome to the Command Hub.");
-    navigate({ to: "/dashboard" });
   };
 
   return (
@@ -77,7 +92,7 @@ function LoginPage() {
             {[
               { label: "Service registry", value: "Modular onboarding" },
               { label: "Access control", value: "Role-based" },
-              { label: "Audit trail", value: "Immutable log" },
+              { label: "Audit trail", value: "Append-only log" },
               { label: "Health monitor", value: "Live status" },
             ].map((f) => (
               <div key={f.label} className="rounded-xl border border-border bg-surface/40 p-3">
@@ -91,7 +106,7 @@ function LoginPage() {
         </div>
 
         <div className="relative z-10 text-[10px] font-mono text-muted-foreground tracking-widest">
-          ENCRYPTION: AES-256-GCM · MFA-READY · TENANT-SCOPED
+          TLS · TOTP MFA · TENANT-SCOPED
         </div>
       </div>
 
@@ -122,6 +137,8 @@ function LoginPage() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                autoComplete="username"
+                disabled={showMfa}
                 required
                 className="h-11 bg-surface/60 border-border focus-visible:ring-glow/40"
               />
@@ -144,6 +161,8 @@ function LoginPage() {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                autoComplete="current-password"
+                disabled={showMfa}
                 required
                 className="h-11 bg-surface/60 border-border focus-visible:ring-glow/40"
               />
@@ -163,6 +182,9 @@ function LoginPage() {
                   inputMode="numeric"
                   maxLength={6}
                   placeholder="6-digit code"
+                  autoComplete="one-time-code"
+                  autoFocus
+                  required
                   value={mfaToken}
                   onChange={(e) => setMfaToken(e.target.value)}
                   className="h-11 bg-surface/60 border-border font-mono tracking-[0.4em] text-center"
@@ -175,40 +197,26 @@ function LoginPage() {
               disabled={loading}
               className="w-full h-11 bg-foreground text-background hover:bg-glow font-semibold group"
             >
-              {loading ? "Authenticating…" : "Sign in to Command Hub"}
+              {loading ? "Authenticating…" : showMfa ? "Verify code" : "Sign in to Command Hub"}
               <ArrowRight className="size-4 ml-2 group-hover:translate-x-0.5 transition-transform" />
             </Button>
 
-            <button
-              type="button"
-              onClick={() => setShowMfa((v) => !v)}
-              className="w-full text-xs text-muted-foreground hover:text-glow transition-colors flex items-center justify-center gap-2"
-            >
-              <ShieldCheck className="size-3" />
-              {showMfa ? "Hide MFA prompt" : "Sign in with MFA token"}
-            </button>
+            {showMfa && (
+              <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                <input
+                  type="checkbox"
+                  checked={trustDevice}
+                  onChange={(e) => setTrustDevice(e.target.checked)}
+                />
+                <ShieldCheck className="size-3" /> Trust this device for 30 days
+              </label>
+            )}
           </form>
 
-          <div className="rounded-xl border border-border bg-surface/40 p-4 space-y-2">
-            <p className="text-[10px] font-mono uppercase tracking-widest text-glow">
-              Demo accounts
-            </p>
-            <div className="space-y-1">
-              {DEMO_ACCOUNTS.map((a) => (
-                <button
-                  key={a.email}
-                  onClick={() => setEmail(a.email)}
-                  className="w-full text-left flex items-center justify-between text-xs px-2 py-1.5 rounded-md hover:bg-white/[0.04] transition-colors"
-                >
-                  <span className="font-mono text-foreground">{a.email}</span>
-                  <span className="text-muted-foreground">{a.role}</span>
-                </button>
-              ))}
-            </div>
-            <p className="text-[10px] text-muted-foreground pt-1">
-              Any password works in demo mode. Wire Lovable Cloud for real auth.
-            </p>
-          </div>
+          <p className="text-[11px] text-muted-foreground">
+            Access is by invitation only. Contact a TechCatalyst administrator if you need an
+            account.
+          </p>
         </div>
       </div>
     </div>

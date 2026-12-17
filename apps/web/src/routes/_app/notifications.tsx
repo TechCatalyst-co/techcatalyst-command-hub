@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Bell, Plus } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card } from "@/components/ui/card";
@@ -33,7 +33,11 @@ export const Route = createFileRoute("/_app/notifications")({
 });
 
 function NotificationsPage() {
-  const { notifications, markNotificationRead, addNotification, currentUser } = useStore();
+  const { notifications, markNotificationRead, addNotification, reloadNotifications, currentUser } =
+    useStore();
+  useEffect(() => {
+    void reloadNotifications();
+  }, [reloadNotifications]);
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [message, setMessage] = useState("");
@@ -125,11 +129,13 @@ function NotificationsPage() {
                   <Button
                     onClick={() => {
                       if (!title || !message) return toast.error("Title and message required.");
-                      addNotification({ title, message, type, severity });
-                      toast.success("Notification published.");
-                      setTitle("");
-                      setMessage("");
-                      setOpen(false);
+                      void addNotification({ title, message, type, severity }).then((ok) => {
+                        if (!ok) return;
+                        toast.success("Notification published.");
+                        setTitle("");
+                        setMessage("");
+                        setOpen(false);
+                      });
                     }}
                     className="bg-foreground text-background hover:bg-glow"
                   >

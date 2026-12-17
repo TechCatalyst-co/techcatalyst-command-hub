@@ -79,20 +79,21 @@ function EditServiceForm({ service }: { service: Service }) {
 
   const urlInvalid = serviceUrl.trim() !== "" && !parseServiceUrl(serviceUrl);
 
-  const save = () => {
+  const save = async () => {
     if (urlInvalid) {
       toast.error(SERVICE_URL_HINT);
       return;
     }
-    updateService(service.id, {
+    const ok = await updateService(service.id, {
       name,
       description,
-      serviceUrl,
+      serviceUrl: serviceUrl.trim() || undefined,
       status,
       health,
       requiredRole,
-      notes,
+      notes: notes || undefined,
     });
+    if (!ok) return;
     toast.success("Service updated.");
     navigate({ to: "/registry" });
   };
@@ -202,9 +203,11 @@ function EditServiceForm({ service }: { service: Service }) {
             variant="ghost"
             className="text-alert hover:text-alert"
             onClick={() => {
-              archiveService(service.id);
-              toast.success(`${service.name} disabled.`);
-              navigate({ to: "/registry" });
+              void archiveService(service.id).then((ok) => {
+                if (!ok) return;
+                toast.success(`${service.name} disabled.`);
+                navigate({ to: "/registry" });
+              });
             }}
           >
             <Trash2 className="size-4 mr-1" /> Disable service
