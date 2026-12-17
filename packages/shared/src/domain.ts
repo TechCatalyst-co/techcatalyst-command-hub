@@ -1,7 +1,7 @@
 // Core domain types for TechCatalyst Command Hub.
-// SECURITY NOTE: These shapes mirror the suggested DB schema.
-// When wiring Lovable Cloud, replace the in-memory store with Supabase
-// queries and enforce all permissions server-side via RLS + has_role().
+// Shared by the web app and the API so the two cannot drift.
+// The API is the source of truth: every check here is re-run server-side
+// before any read or write.
 
 export type UserRole =
   "super_admin" | "platform_admin" | "support_admin" | "billing_admin" | "read_only";
@@ -131,7 +131,7 @@ export interface AuthSession {
   signedInAt: string;
 }
 
-// Role permission matrix — mirror this in DB policies when wiring Cloud.
+// Role permission matrix. Enforced by the API; the UI uses it only to hide controls.
 export const ROLE_RANK: Record<UserRole, number> = {
   super_admin: 100,
   platform_admin: 80,
