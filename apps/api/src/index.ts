@@ -1,9 +1,11 @@
 import { serve } from "@hono/node-server";
 import pino from "pino";
 import { createApp } from "./app";
+import { createAuth } from "./auth";
 import { connectDatabase } from "./db";
 import { loadEnv } from "./env";
 import { ensureIndexes } from "./indexes";
+import { memoryMailer, resendMailer } from "./mailer";
 
 const env = loadEnv();
 const logger = pino({
@@ -14,9 +16,19 @@ const logger = pino({
 const database = await connectDatabase(env);
 await ensureIndexes(database.db);
 
+const mailer = env.RESEND_API_KEY
+  ? resendMailer(env.RESEND_API_KEY, env.EMAIL_FROM, logger)
+  : memoryMailer(logger);
+const auth = createAuth({ env, db: database.db, client: database.client, mailer, logger });
+
 const app = createApp({
-  webOrigins: env.WEB_ORIGINS,
+  db: database.db,
+  auth,
+  mailer,
   logger,
+  webUrl: env.WEB_ORIGINS[0]!,
+  webOrigins: env.WEB_ORIGINS,
+  clientIpHeader: env.CLIENT_IP_HEADER,
   dbPing: database.ping,
   version: process.env.RENDER_GIT_COMMIT?.slice(0, 7) ?? "dev",
 });

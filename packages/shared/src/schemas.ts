@@ -68,3 +68,31 @@ export const pageQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(50),
   cursor: z.string().max(64).optional(),
 });
+
+export const userPatchSchema = z
+  .object({
+    fullName: z.string().trim().min(1).max(120),
+    role: userRoleSchema,
+    status: z.enum(["active", "suspended"]),
+  })
+  .partial()
+  .refine((v) => Object.keys(v).length > 0, { message: "Nothing to update" });
+export type UserPatch = z.infer<typeof userPatchSchema>;
+
+export const tenantPatchSchema = z
+  .object({
+    name: z.string().trim().min(2).max(120),
+    primaryColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+    logoUrl: serviceUrlSchema.nullable(),
+    security: z.object({ requireMfaForAdmins: z.boolean() }),
+  })
+  .partial();
+export type TenantPatch = z.infer<typeof tenantPatchSchema>;
+
+export const auditQuerySchema = pageQuerySchema.extend({
+  action: z.string().max(64).optional(),
+  userId: z.string().max(64).optional(),
+});
+
+/** Passwords: length over complexity (NIST 800-63B). */
+export const PASSWORD_MIN_LENGTH = 12;
