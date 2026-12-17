@@ -7,14 +7,7 @@
  *  - Enforce all role checks server-side via RLS using has_role().
  *  - Never return SSO secrets to the client; this store only holds placeholders.
  */
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import {
   AUDIT_LOGS,
   CATEGORIES,
@@ -35,6 +28,8 @@ import type {
   Tenant,
   UserRole,
 } from "./types";
+import { canLaunchService } from "./types";
+import { parseServiceUrl } from "./security";
 
 interface StoreState {
   tenant: Tenant;
@@ -50,7 +45,8 @@ interface StoreState {
 interface StoreActions {
   signIn: (email: string, _password: string) => Promise<{ ok: boolean; error?: string }>;
   signOut: () => void;
-  switchRole: (role: UserRole) => void;
+  /** Checks permission + URL safety, records the launch, opens the service. */
+  launchService: (serviceId: string) => { ok: boolean; error?: string };
   addService: (svc: Omit<Service, "id" | "tenantId" | "createdAt" | "updatedAt">) => Service;
   updateService: (id: string, patch: Partial<Service>) => void;
   archiveService: (id: string) => void;
@@ -176,14 +172,40 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setCurrentUser(null);
   }, [currentUser, tenant.id]);
 
-  const switchRole: StoreActions["switchRole"] = useCallback((role) => {
-    setCurrentUser((u) => (u ? { ...u, role } : u));
-  }, []);
+  const launchService: StoreActions["launchService"] = useCallback(
+    (serviceId) => {
+      const svc = services.find((s) => s.id === serviceId);
+      if (!svc) return { ok: false, error: "Service not found." };
+      if (!canLaunchService(currentUser, svc)) {
+        logAudit({
+          action: "service.launched",
+          targetType: "service",
+          targetId: svc.id,
+          targetLabel: svc.name,
+          status: "failure",
+          details: "Denied: insufficient permission",
+        });
+        return { ok: false, error: `You don't have access to ${svc.name}.` };
+      }
+      const url = parseServiceUrl(svc.serviceUrl);
+      if (!url) return { ok: false, error: `${svc.name} has no valid launch URL yet.` };
+      logAudit({
+        action: "service.launched",
+        targetType: "service",
+        targetId: svc.id,
+        targetLabel: svc.name,
+      });
+      window.open(url, "_blank", "noopener,noreferrer");
+      return { ok: true };
+    },
+    [currentUser, logAudit, services],
+  );
 
   const addService: StoreActions["addService"] = useCallback(
     (svc) => {
       const created: Service = {
         ...svc,
+        serviceUrl: parseServiceUrl(svc.serviceUrl) ?? undefined,
         id: uid("svc"),
         tenantId: tenant.id,
         createdAt: now(),
@@ -203,8 +225,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const updateService: StoreActions["updateService"] = useCallback(
     (id, patch) => {
+      const safePatch =
+        "serviceUrl" in patch
+          ? { ...patch, serviceUrl: parseServiceUrl(patch.serviceUrl) ?? undefined }
+          : patch;
       setServices((s) =>
-        s.map((svc) => (svc.id === id ? { ...svc, ...patch, updatedAt: now() } : svc)),
+        s.map((svc) => (svc.id === id ? { ...svc, ...safePatch, updatedAt: now() } : svc)),
       );
       const target = services.find((s) => s.id === id);
       logAudit({
@@ -234,7 +260,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   );
 
   const setServiceHealth: StoreActions["setServiceHealth"] = useCallback((id, health) => {
-    setServices((s) => s.map((svc) => (svc.id === id ? { ...svc, health, updatedAt: now() } : svc)));
+    setServices((s) =>
+      s.map((svc) => (svc.id === id ? { ...svc, health, updatedAt: now() } : svc)),
+    );
   }, []);
 
   const inviteUser: StoreActions["inviteUser"] = useCallback(
@@ -282,9 +310,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     (id) => {
       setProfiles((ps) =>
         ps.map((p) =>
-          p.id === id
-            ? { ...p, status: p.status === "active" ? "suspended" : "active" }
-            : p,
+          p.id === id ? { ...p, status: p.status === "active" ? "suspended" : "active" } : p,
         ),
       );
       const target = profiles.find((p) => p.id === id);
@@ -354,7 +380,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       notifications,
       signIn,
       signOut,
-      switchRole,
+      launchService,
       addService,
       updateService,
       archiveService,
@@ -378,7 +404,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       notifications,
       signIn,
       signOut,
-      switchRole,
+      launchService,
       addService,
       updateService,
       archiveService,

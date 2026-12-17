@@ -17,9 +17,7 @@ export function Logo({ className, showWordmark = true }: LogoProps) {
           <span className="text-[10px] font-mono text-glow uppercase tracking-[0.18em]">
             TechCatalyst
           </span>
-          <span className="text-sm font-semibold text-foreground tracking-tight">
-            Command Hub
-          </span>
+          <span className="text-sm font-semibold text-foreground tracking-tight">Command Hub</span>
         </div>
       )}
     </div>

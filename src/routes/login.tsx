@@ -65,10 +65,12 @@ function LoginPage() {
             Command Hub · v1.0
           </div>
           <h1 className="text-5xl font-semibold tracking-tighter leading-[1.05] text-foreground max-w-md">
-            One secure portal for the <span className="text-glow">entire</span> TechCatalyst SaaS ecosystem.
+            One secure portal for the <span className="text-glow">entire</span> TechCatalyst SaaS
+            ecosystem.
           </h1>
           <p className="text-muted-foreground max-w-md leading-relaxed">
-            Launch internal platforms, manage access, monitor service health, and audit every administrative action — all from one operations console.
+            Launch internal platforms, manage access, monitor service health, and audit every
+            administrative action — all from one operations console.
           </p>
 
           <div className="grid grid-cols-2 gap-3 max-w-md pt-4">
@@ -79,7 +81,9 @@ function LoginPage() {
               { label: "Health monitor", value: "Live status" },
             ].map((f) => (
               <div key={f.label} className="rounded-xl border border-border bg-surface/40 p-3">
-                <p className="text-[10px] font-mono text-glow uppercase tracking-widest">{f.label}</p>
+                <p className="text-[10px] font-mono text-glow uppercase tracking-widest">
+                  {f.label}
+                </p>
                 <p className="text-sm text-foreground mt-1">{f.value}</p>
               </div>
             ))}
@@ -107,7 +111,10 @@ function LoginPage() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
+              <Label
+                htmlFor="email"
+                className="text-xs font-mono uppercase tracking-widest text-muted-foreground"
+              >
                 Email
               </Label>
               <Input
@@ -122,7 +129,10 @@ function LoginPage() {
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <Label htmlFor="password" className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
+                <Label
+                  htmlFor="password"
+                  className="text-xs font-mono uppercase tracking-widest text-muted-foreground"
+                >
                   Password
                 </Label>
                 <Link to="/forgot-password" className="text-xs text-glow hover:underline">
@@ -141,7 +151,10 @@ function LoginPage() {
 
             {showMfa && (
               <div className="space-y-2 animate-in fade-in slide-in-from-top-2">
-                <Label htmlFor="mfa" className="text-xs font-mono uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+                <Label
+                  htmlFor="mfa"
+                  className="text-xs font-mono uppercase tracking-widest text-muted-foreground flex items-center gap-2"
+                >
                   <KeySquare className="size-3" /> MFA Code
                 </Label>
                 <Input
@@ -177,7 +190,9 @@ function LoginPage() {
           </form>
 
           <div className="rounded-xl border border-border bg-surface/40 p-4 space-y-2">
-            <p className="text-[10px] font-mono uppercase tracking-widest text-glow">Demo accounts</p>
+            <p className="text-[10px] font-mono uppercase tracking-widest text-glow">
+              Demo accounts
+            </p>
             <div className="space-y-1">
               {DEMO_ACCOUNTS.map((a) => (
                 <button

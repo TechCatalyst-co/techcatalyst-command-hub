@@ -46,7 +46,10 @@ function ForgotPassword() {
                 className="h-11 bg-surface/60"
               />
             </div>
-            <Button type="submit" className="w-full h-11 bg-foreground text-background hover:bg-glow">
+            <Button
+              type="submit"
+              className="w-full h-11 bg-foreground text-background hover:bg-glow"
+            >
               Send recovery link
             </Button>
           </form>
@@ -57,7 +60,8 @@ function ForgotPassword() {
             </div>
             <h1 className="text-2xl font-semibold tracking-tight">Check your inbox</h1>
             <p className="text-sm text-muted-foreground">
-              If <span className="text-foreground font-mono">{email}</span> matches an account, a recovery link is on its way.
+              If <span className="text-foreground font-mono">{email}</span> matches an account, a
+              recovery link is on its way.
             </p>
           </div>
         )}

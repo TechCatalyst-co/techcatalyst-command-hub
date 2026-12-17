@@ -15,9 +15,18 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useStore } from "@/lib/store";
-import { ROLE_LABEL, type ServiceAccessType, type ServiceEnvironment, type ServiceStatus, type SsoProvider, type UserRole } from "@/lib/types";
+import {
+  ROLE_LABEL,
+  canManageServices,
+  type ServiceAccessType,
+  type ServiceEnvironment,
+  type ServiceStatus,
+  type SsoProvider,
+  type UserRole,
+} from "@/lib/types";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { parseServiceUrl, SERVICE_URL_HINT } from "@/lib/security";
 
 export const Route = createFileRoute("/_app/registry/new")({
   head: () => ({ meta: [{ title: "Add Service — Command Hub" }] }),
@@ -27,6 +36,24 @@ export const Route = createFileRoute("/_app/registry/new")({
 const STEPS = ["Basics", "Category & Env", "Access", "Permissions", "SSO", "Review"];
 
 function NewServiceWizard() {
+  const { currentUser } = useStore();
+  if (!canManageServices(currentUser)) {
+    return (
+      <div className="space-y-4">
+        <PageHeader
+          title="Insufficient permissions"
+          description="Platform Admin role or higher required to add services."
+        />
+        <Button asChild variant="outline">
+          <Link to="/registry">Back</Link>
+        </Button>
+      </div>
+    );
+  }
+  return <NewServiceForm />;
+}
+
+function NewServiceForm() {
   const navigate = useNavigate();
   const { addService, categories } = useStore();
   const [step, setStep] = useState(0);
@@ -45,9 +72,15 @@ function NewServiceWizard() {
   const [ssoClientId, setSsoClientId] = useState("");
   const [ssoRedirect, setSsoRedirect] = useState("");
 
-  const canNext = step === 0 ? name.trim().length > 1 && description.trim().length > 1 : true;
+  const urlInvalid = serviceUrl.trim() !== "" && !parseServiceUrl(serviceUrl);
+  const canNext =
+    step === 0 ? name.trim().length > 1 && description.trim().length > 1 && !urlInvalid : true;
 
   const publish = (asDraft: boolean) => {
+    if (urlInvalid) {
+      toast.error(SERVICE_URL_HINT);
+      return;
+    }
     addService({
       name,
       description,
@@ -57,7 +90,10 @@ function NewServiceWizard() {
       status: asDraft ? "coming_soon" : status,
       accessType,
       requiredRole,
-      tags: tagsInput.split(",").map((t) => t.trim()).filter(Boolean),
+      tags: tagsInput
+        .split(",")
+        .map((t) => t.trim())
+        .filter(Boolean),
       notes: notes || undefined,
       health: "unknown",
     });
@@ -67,7 +103,11 @@ function NewServiceWizard() {
 
   return (
     <div className="space-y-8 max-w-4xl mx-auto">
-      <PageHeader eyebrow="Onboarding wizard" title="Add a new service" description="Six steps to register and publish a SaaS platform on the Command Hub." />
+      <PageHeader
+        eyebrow="Onboarding wizard"
+        title="Add a new service"
+        description="Six steps to register and publish a SaaS platform on the Command Hub."
+      />
 
       {/* Stepper */}
       <div className="flex items-center gap-2">
@@ -85,8 +125,17 @@ function NewServiceWizard() {
             >
               {i < step ? <Check className="size-3.5" /> : i + 1}
             </div>
-            <span className={cn("text-xs font-medium truncate", i === step ? "text-foreground" : "text-muted-foreground")}>{label}</span>
-            {i < STEPS.length - 1 && <div className={cn("h-px flex-1 ml-1", i < step ? "bg-glow/40" : "bg-border")} />}
+            <span
+              className={cn(
+                "text-xs font-medium truncate",
+                i === step ? "text-foreground" : "text-muted-foreground",
+              )}
+            >
+              {label}
+            </span>
+            {i < STEPS.length - 1 && (
+              <div className={cn("h-px flex-1 ml-1", i < step ? "bg-glow/40" : "bg-border")} />
+            )}
           </div>
         ))}
       </div>
@@ -96,19 +145,42 @@ function NewServiceWizard() {
           <div className="space-y-5">
             <div>
               <Label>Service name</Label>
-              <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Invoice Management" className="mt-2 bg-background/40" />
+              <Input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="e.g. Invoice Management"
+                className="mt-2 bg-background/40"
+              />
             </div>
             <div>
               <Label>Description</Label>
-              <Textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What does this service do?" rows={4} className="mt-2 bg-background/40" />
+              <Textarea
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="What does this service do?"
+                rows={4}
+                className="mt-2 bg-background/40"
+              />
             </div>
             <div>
               <Label>Service URL</Label>
-              <Input value={serviceUrl} onChange={(e) => setServiceUrl(e.target.value)} placeholder="https://" className="mt-2 bg-background/40 font-mono" />
+              <Input
+                value={serviceUrl}
+                onChange={(e) => setServiceUrl(e.target.value)}
+                placeholder="https://"
+                aria-invalid={urlInvalid}
+                className="mt-2 bg-background/40 font-mono"
+              />
+              {urlInvalid && <p className="mt-1 text-xs text-destructive">{SERVICE_URL_HINT}</p>}
             </div>
             <div>
               <Label>Tags (comma-separated)</Label>
-              <Input value={tagsInput} onChange={(e) => setTagsInput(e.target.value)} placeholder="crm, leads, pipeline" className="mt-2 bg-background/40 font-mono" />
+              <Input
+                value={tagsInput}
+                onChange={(e) => setTagsInput(e.target.value)}
+                placeholder="crm, leads, pipeline"
+                className="mt-2 bg-background/40 font-mono"
+              />
             </div>
           </div>
         )}
@@ -118,18 +190,27 @@ function NewServiceWizard() {
             <div>
               <Label>Category</Label>
               <Select value={category} onValueChange={setCategory}>
-                <SelectTrigger className="mt-2 bg-background/40"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="mt-2 bg-background/40">
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   {categories.map((c) => (
-                    <SelectItem key={c.id} value={c.name}>{c.name}</SelectItem>
+                    <SelectItem key={c.id} value={c.name}>
+                      {c.name}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
             <div>
               <Label>Environment</Label>
-              <Select value={environment} onValueChange={(v) => setEnvironment(v as ServiceEnvironment)}>
-                <SelectTrigger className="mt-2 bg-background/40"><SelectValue /></SelectTrigger>
+              <Select
+                value={environment}
+                onValueChange={(v) => setEnvironment(v as ServiceEnvironment)}
+              >
+                <SelectTrigger className="mt-2 bg-background/40">
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="production">Production</SelectItem>
                   <SelectItem value="staging">Staging</SelectItem>
@@ -140,7 +221,9 @@ function NewServiceWizard() {
             <div>
               <Label>Initial status</Label>
               <Select value={status} onValueChange={(v) => setStatus(v as ServiceStatus)}>
-                <SelectTrigger className="mt-2 bg-background/40"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="mt-2 bg-background/40">
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="active">Active</SelectItem>
                   <SelectItem value="coming_soon">Coming Soon</SelectItem>
@@ -164,7 +247,9 @@ function NewServiceWizard() {
                     onClick={() => setAccessType(t)}
                     className={cn(
                       "rounded-xl border p-4 text-left transition-all",
-                      accessType === t ? "border-glow/50 bg-glow/5" : "border-border bg-background/30 hover:border-glow/20",
+                      accessType === t
+                        ? "border-glow/50 bg-glow/5"
+                        : "border-border bg-background/30 hover:border-glow/20",
                     )}
                   >
                     <p className="font-medium text-sm capitalize">{t.replace("_", " ")}</p>
@@ -186,10 +271,22 @@ function NewServiceWizard() {
             <div>
               <Label>Required role to launch</Label>
               <Select value={requiredRole} onValueChange={(v) => setRequiredRole(v as UserRole)}>
-                <SelectTrigger className="mt-2 bg-background/40"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="mt-2 bg-background/40">
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
-                  {(["read_only", "billing_admin", "support_admin", "platform_admin", "super_admin"] as UserRole[]).map((r) => (
-                    <SelectItem key={r} value={r}>{ROLE_LABEL[r]}</SelectItem>
+                  {(
+                    [
+                      "read_only",
+                      "billing_admin",
+                      "support_admin",
+                      "platform_admin",
+                      "super_admin",
+                    ] as UserRole[]
+                  ).map((r) => (
+                    <SelectItem key={r} value={r}>
+                      {ROLE_LABEL[r]}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -205,7 +302,9 @@ function NewServiceWizard() {
             <div>
               <Label>Provider</Label>
               <Select value={ssoProvider} onValueChange={(v) => setSsoProvider(v as SsoProvider)}>
-                <SelectTrigger className="mt-2 bg-background/40"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="mt-2 bg-background/40">
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">None (direct link)</SelectItem>
                   <SelectItem value="oauth2">OAuth 2.0</SelectItem>
@@ -220,20 +319,36 @@ function NewServiceWizard() {
               <>
                 <div>
                   <Label>Client ID</Label>
-                  <Input value={ssoClientId} onChange={(e) => setSsoClientId(e.target.value)} placeholder="prod-client-id" className="mt-2 bg-background/40 font-mono" />
+                  <Input
+                    value={ssoClientId}
+                    onChange={(e) => setSsoClientId(e.target.value)}
+                    placeholder="prod-client-id"
+                    className="mt-2 bg-background/40 font-mono"
+                  />
                 </div>
                 <div>
                   <Label>Redirect URL</Label>
-                  <Input value={ssoRedirect} onChange={(e) => setSsoRedirect(e.target.value)} placeholder="https://hub.techcatalyst.co/sso/callback" className="mt-2 bg-background/40 font-mono" />
+                  <Input
+                    value={ssoRedirect}
+                    onChange={(e) => setSsoRedirect(e.target.value)}
+                    placeholder="https://hub.techcatalyst.co/sso/callback"
+                    className="mt-2 bg-background/40 font-mono"
+                  />
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Secrets (client secret, signing keys) are <span className="text-glow">never</span> stored in this UI. They live in encrypted secrets storage.
+                  Secrets (client secret, signing keys) are <span className="text-glow">never</span>{" "}
+                  stored in this UI. They live in encrypted secrets storage.
                 </p>
               </>
             )}
             <div>
               <Label>Notes (optional)</Label>
-              <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} className="mt-2 bg-background/40" />
+              <Textarea
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                rows={3}
+                className="mt-2 bg-background/40"
+              />
             </div>
           </div>
         )}
@@ -262,7 +377,9 @@ function NewServiceWizard() {
                 <ArrowLeft className="size-4 mr-1" /> Back
               </Button>
             )}
-            <Button asChild variant="ghost"><Link to="/registry">Cancel</Link></Button>
+            <Button asChild variant="ghost">
+              <Link to="/registry">Cancel</Link>
+            </Button>
           </div>
           <div className="flex gap-2">
             {step === STEPS.length - 1 ? (
@@ -270,7 +387,10 @@ function NewServiceWizard() {
                 <Button variant="outline" className="border-border" onClick={() => publish(true)}>
                   Save as draft
                 </Button>
-                <Button className="bg-foreground text-background hover:bg-glow" onClick={() => publish(false)}>
+                <Button
+                  className="bg-foreground text-background hover:bg-glow"
+                  onClick={() => publish(false)}
+                >
                   Publish service
                 </Button>
               </>
@@ -293,7 +413,9 @@ function NewServiceWizard() {
 function Field({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-lg border border-border bg-background/30 p-3">
-      <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">{label}</p>
+      <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+        {label}
+      </p>
       <p className="text-foreground mt-1 capitalize">{value}</p>
     </div>
   );

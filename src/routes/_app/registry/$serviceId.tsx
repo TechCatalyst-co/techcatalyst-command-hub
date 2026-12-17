@@ -15,7 +15,15 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useStore } from "@/lib/store";
-import { ROLE_LABEL, canManageServices, type HealthStatus, type ServiceStatus, type UserRole } from "@/lib/types";
+import {
+  ROLE_LABEL,
+  canManageServices,
+  type HealthStatus,
+  type Service,
+  type ServiceStatus,
+  type UserRole,
+} from "@/lib/types";
+import { parseServiceUrl, SERVICE_URL_HINT } from "@/lib/security";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_app/registry/$serviceId")({
@@ -25,15 +33,18 @@ export const Route = createFileRoute("/_app/registry/$serviceId")({
 
 function EditServicePage() {
   const { serviceId } = Route.useParams();
-  const navigate = useNavigate();
-  const { services, currentUser, updateService, archiveService } = useStore();
+  const { services, currentUser } = useStore();
   const service = services.find((s) => s.id === serviceId);
 
   if (!service) {
     return (
       <div className="space-y-4">
         <PageHeader title="Service not found" />
-        <Button asChild variant="outline"><Link to="/registry"><ArrowLeft className="size-4 mr-1" /> Back to registry</Link></Button>
+        <Button asChild variant="outline">
+          <Link to="/registry">
+            <ArrowLeft className="size-4 mr-1" /> Back to registry
+          </Link>
+        </Button>
       </div>
     );
   }
@@ -41,12 +52,23 @@ function EditServicePage() {
   if (!canManageServices(currentUser)) {
     return (
       <div className="space-y-4">
-        <PageHeader title="Insufficient permissions" description="Platform Admin role or higher required to edit services." />
-        <Button asChild variant="outline"><Link to="/registry">Back</Link></Button>
+        <PageHeader
+          title="Insufficient permissions"
+          description="Platform Admin role or higher required to edit services."
+        />
+        <Button asChild variant="outline">
+          <Link to="/registry">Back</Link>
+        </Button>
       </div>
     );
   }
 
+  return <EditServiceForm service={service} />;
+}
+
+function EditServiceForm({ service }: { service: Service }) {
+  const navigate = useNavigate();
+  const { updateService, archiveService } = useStore();
   const [name, setName] = useState(service.name);
   const [description, setDescription] = useState(service.description);
   const [serviceUrl, setServiceUrl] = useState(service.serviceUrl ?? "");
@@ -55,8 +77,22 @@ function EditServicePage() {
   const [requiredRole, setRequiredRole] = useState<UserRole>(service.requiredRole);
   const [notes, setNotes] = useState(service.notes ?? "");
 
+  const urlInvalid = serviceUrl.trim() !== "" && !parseServiceUrl(serviceUrl);
+
   const save = () => {
-    updateService(service.id, { name, description, serviceUrl, status, health, requiredRole, notes });
+    if (urlInvalid) {
+      toast.error(SERVICE_URL_HINT);
+      return;
+    }
+    updateService(service.id, {
+      name,
+      description,
+      serviceUrl,
+      status,
+      health,
+      requiredRole,
+      notes,
+    });
     toast.success("Service updated.");
     navigate({ to: "/registry" });
   };
@@ -72,21 +108,38 @@ function EditServicePage() {
       <Card className="bg-surface/60 border-border p-8 space-y-5">
         <div>
           <Label>Name</Label>
-          <Input value={name} onChange={(e) => setName(e.target.value)} className="mt-2 bg-background/40" />
+          <Input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className="mt-2 bg-background/40"
+          />
         </div>
         <div>
           <Label>Description</Label>
-          <Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} className="mt-2 bg-background/40" />
+          <Textarea
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            rows={3}
+            className="mt-2 bg-background/40"
+          />
         </div>
         <div>
           <Label>Service URL</Label>
-          <Input value={serviceUrl} onChange={(e) => setServiceUrl(e.target.value)} className="mt-2 bg-background/40 font-mono" />
+          <Input
+            value={serviceUrl}
+            onChange={(e) => setServiceUrl(e.target.value)}
+            aria-invalid={urlInvalid}
+            className="mt-2 bg-background/40 font-mono"
+          />
+          {urlInvalid && <p className="mt-1 text-xs text-destructive">{SERVICE_URL_HINT}</p>}
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
             <Label>Status</Label>
             <Select value={status} onValueChange={(v) => setStatus(v as ServiceStatus)}>
-              <SelectTrigger className="mt-2 bg-background/40"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="mt-2 bg-background/40">
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value="active">Active</SelectItem>
                 <SelectItem value="maintenance">Maintenance</SelectItem>
@@ -98,7 +151,9 @@ function EditServicePage() {
           <div>
             <Label>Health</Label>
             <Select value={health} onValueChange={(v) => setHealth(v as HealthStatus)}>
-              <SelectTrigger className="mt-2 bg-background/40"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="mt-2 bg-background/40">
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value="online">Online</SelectItem>
                 <SelectItem value="degraded">Degraded</SelectItem>
@@ -112,17 +167,34 @@ function EditServicePage() {
         <div>
           <Label>Required role</Label>
           <Select value={requiredRole} onValueChange={(v) => setRequiredRole(v as UserRole)}>
-            <SelectTrigger className="mt-2 bg-background/40"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="mt-2 bg-background/40">
+              <SelectValue />
+            </SelectTrigger>
             <SelectContent>
-              {(["read_only", "billing_admin", "support_admin", "platform_admin", "super_admin"] as UserRole[]).map((r) => (
-                <SelectItem key={r} value={r}>{ROLE_LABEL[r]}</SelectItem>
+              {(
+                [
+                  "read_only",
+                  "billing_admin",
+                  "support_admin",
+                  "platform_admin",
+                  "super_admin",
+                ] as UserRole[]
+              ).map((r) => (
+                <SelectItem key={r} value={r}>
+                  {ROLE_LABEL[r]}
+                </SelectItem>
               ))}
             </SelectContent>
           </Select>
         </div>
         <div>
           <Label>Notes</Label>
-          <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} className="mt-2 bg-background/40" />
+          <Textarea
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            rows={3}
+            className="mt-2 bg-background/40"
+          />
         </div>
 
         <div className="flex justify-between pt-4 border-t border-border">
@@ -138,8 +210,12 @@ function EditServicePage() {
             <Trash2 className="size-4 mr-1" /> Disable service
           </Button>
           <div className="flex gap-2">
-            <Button asChild variant="outline" className="border-border"><Link to="/registry">Cancel</Link></Button>
-            <Button onClick={save} className="bg-foreground text-background hover:bg-glow">Save changes</Button>
+            <Button asChild variant="outline" className="border-border">
+              <Link to="/registry">Cancel</Link>
+            </Button>
+            <Button onClick={save} className="bg-foreground text-background hover:bg-glow">
+              Save changes
+            </Button>
           </div>
         </div>
       </Card>

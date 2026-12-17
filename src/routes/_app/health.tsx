@@ -36,12 +36,14 @@ function HealthPage() {
       />
 
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-        {(["online", "degraded", "maintenance", "offline", "unknown"] as HealthStatus[]).map((h) => (
-          <Card key={h} className="bg-surface/60 border-border p-4">
-            <HealthBadge status={h} />
-            <p className="text-3xl font-semibold font-mono tracking-tighter mt-3">{counts[h]}</p>
-          </Card>
-        ))}
+        {(["online", "degraded", "maintenance", "offline", "unknown"] as HealthStatus[]).map(
+          (h) => (
+            <Card key={h} className="bg-surface/60 border-border p-4">
+              <HealthBadge status={h} />
+              <p className="text-3xl font-semibold font-mono tracking-tighter mt-3">{counts[h]}</p>
+            </Card>
+          ),
+        )}
       </div>
 
       <Card className="bg-surface/60 border-border divide-y divide-border">
@@ -49,13 +51,23 @@ function HealthPage() {
           <div key={s.id} className="p-4 flex items-center justify-between gap-4">
             <div className="min-w-0">
               <p className="font-medium">{s.name}</p>
-              <p className="text-xs text-muted-foreground">{s.category} · {s.environment}</p>
+              <p className="text-xs text-muted-foreground">
+                {s.category} · {s.environment}
+              </p>
             </div>
             <div className="flex items-center gap-3 shrink-0">
               <HealthBadge status={s.health} />
               {editable && (
-                <Select value={s.health} onValueChange={(v) => { setServiceHealth(s.id, v as HealthStatus); toast.success("Health updated."); }}>
-                  <SelectTrigger className="w-40 bg-background/40 h-8"><SelectValue /></SelectTrigger>
+                <Select
+                  value={s.health}
+                  onValueChange={(v) => {
+                    setServiceHealth(s.id, v as HealthStatus);
+                    toast.success("Health updated.");
+                  }}
+                >
+                  <SelectTrigger className="w-40 bg-background/40 h-8">
+                    <SelectValue />
+                  </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="online">Online</SelectItem>
                     <SelectItem value="degraded">Degraded</SelectItem>

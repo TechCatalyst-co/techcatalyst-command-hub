@@ -19,8 +19,7 @@ export const Route = createRootRoute({
       { property: "og:title", content: "TechCatalyst Command Hub" },
       {
         property: "og:description",
-        content:
-          "The internal operating system for TechCatalyst's SaaS ecosystem.",
+        content: "The internal operating system for TechCatalyst's SaaS ecosystem.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -67,7 +66,9 @@ function NotFound() {
   return (
     <div className="min-h-screen flex items-center justify-center px-4 bg-background">
       <div className="max-w-md text-center">
-        <p className="text-[10px] font-mono text-glow uppercase tracking-[0.3em] mb-4">404 — Off Course</p>
+        <p className="text-[10px] font-mono text-glow uppercase tracking-[0.3em] mb-4">
+          404 — Off Course
+        </p>
         <h1 className="text-5xl font-semibold tracking-tighter text-foreground">Signal lost.</h1>
         <p className="mt-3 text-sm text-muted-foreground">
           The route you requested does not exist on this cluster.

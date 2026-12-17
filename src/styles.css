@@ -59,8 +59,8 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
   --shadow-glow: 0 0 25px -5px oklch(0.78 0.18 220 / 0.35);
   --shadow-elevated: 0 20px 40px -15px oklch(0.08 0.04 260 / 0.6);
@@ -126,7 +126,8 @@
     border-color: var(--color-border);
   }
 
-  html, body {
+  html,
+  body {
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
@@ -143,7 +144,9 @@
     font-family: var(--font-mono);
   }
   .glow-ring {
-    box-shadow: 0 0 0 1px oklch(0.82 0.15 210 / 0.3), 0 0 20px -2px oklch(0.82 0.15 210 / 0.4);
+    box-shadow:
+      0 0 0 1px oklch(0.82 0.15 210 / 0.3),
+      0 0 20px -2px oklch(0.82 0.15 210 / 0.4);
   }
   .surface-blur {
     background: oklch(0.18 0.04 260 / 0.7);

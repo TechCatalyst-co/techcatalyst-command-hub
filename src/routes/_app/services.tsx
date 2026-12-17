@@ -24,7 +24,7 @@ export const Route = createFileRoute("/_app/services")({
 });
 
 function ServicesPage() {
-  const { services, currentUser, logAudit } = useStore();
+  const { services, currentUser, launchService } = useStore();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<string>("all");
   const [status, setStatus] = useState<string>("all");
@@ -35,20 +35,21 @@ function ServicesPage() {
   );
 
   const filtered = services.filter((s) => {
-    if (search && !s.name.toLowerCase().includes(search.toLowerCase()) && !s.description.toLowerCase().includes(search.toLowerCase())) return false;
+    if (
+      search &&
+      !s.name.toLowerCase().includes(search.toLowerCase()) &&
+      !s.description.toLowerCase().includes(search.toLowerCase())
+    )
+      return false;
     if (category !== "all" && s.category !== category) return false;
     if (status !== "all" && s.status !== status) return false;
     return true;
   });
 
-  const launch = (id: string, name: string, url?: string) => {
-    logAudit({ action: "service.launched", targetType: "service", targetId: id, targetLabel: name });
-    if (url) {
-      window.open(url, "_blank", "noopener,noreferrer");
-      toast.success(`Launching ${name}…`);
-    } else {
-      toast.info(`${name} is not yet available.`);
-    }
+  const launch = (id: string, name: string) => {
+    const result = launchService(id);
+    if (result.ok) toast.success(`Launching ${name}…`);
+    else toast.error(result.error ?? `Unable to launch ${name}.`);
   };
 
   return (
@@ -111,18 +112,29 @@ function ServicesPage() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filtered.map((s) => (
-            <Card key={s.id} className="group bg-surface/60 border-border p-5 hover:border-glow/30 hover:-translate-y-0.5 transition-all flex flex-col">
+            <Card
+              key={s.id}
+              className="group bg-surface/60 border-border p-5 hover:border-glow/30 hover:-translate-y-0.5 transition-all flex flex-col"
+            >
               <div className="flex items-start justify-between mb-3">
                 <div className="min-w-0">
-                  <div className="text-[10px] font-mono text-glow uppercase tracking-widest mb-1">{s.category}</div>
+                  <div className="text-[10px] font-mono text-glow uppercase tracking-widest mb-1">
+                    {s.category}
+                  </div>
                   <h3 className="font-medium text-foreground truncate">{s.name}</h3>
                 </div>
                 <ServiceStatusBadge status={s.status} />
               </div>
-              <p className="text-xs text-muted-foreground line-clamp-3 mb-4 flex-1">{s.description}</p>
+              <p className="text-xs text-muted-foreground line-clamp-3 mb-4 flex-1">
+                {s.description}
+              </p>
               <div className="flex flex-wrap gap-1 mb-4">
                 {s.tags.map((t) => (
-                  <Badge key={t} variant="outline" className="text-[10px] font-mono border-border text-muted-foreground">
+                  <Badge
+                    key={t}
+                    variant="outline"
+                    className="text-[10px] font-mono border-border text-muted-foreground"
+                  >
                     {t}
                   </Badge>
                 ))}
@@ -133,7 +145,7 @@ function ServicesPage() {
                   size="sm"
                   variant="ghost"
                   disabled={!canLaunchService(currentUser, s)}
-                  onClick={() => launch(s.id, s.name, s.serviceUrl)}
+                  onClick={() => launch(s.id, s.name)}
                   className="text-glow hover:text-glow hover:bg-glow/10"
                 >
                   Launch <ArrowUpRight className="size-3.5 ml-1" />

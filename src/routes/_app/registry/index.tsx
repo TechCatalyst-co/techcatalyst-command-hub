@@ -63,13 +63,25 @@ function RegistryPage() {
         <Table>
           <TableHeader>
             <TableRow className="border-border hover:bg-transparent">
-              <TableHead className="text-[10px] font-mono uppercase tracking-widest">Service</TableHead>
-              <TableHead className="text-[10px] font-mono uppercase tracking-widest">Category</TableHead>
-              <TableHead className="text-[10px] font-mono uppercase tracking-widest">Status</TableHead>
-              <TableHead className="text-[10px] font-mono uppercase tracking-widest">Health</TableHead>
+              <TableHead className="text-[10px] font-mono uppercase tracking-widest">
+                Service
+              </TableHead>
+              <TableHead className="text-[10px] font-mono uppercase tracking-widest">
+                Category
+              </TableHead>
+              <TableHead className="text-[10px] font-mono uppercase tracking-widest">
+                Status
+              </TableHead>
+              <TableHead className="text-[10px] font-mono uppercase tracking-widest">
+                Health
+              </TableHead>
               <TableHead className="text-[10px] font-mono uppercase tracking-widest">Env</TableHead>
-              <TableHead className="text-[10px] font-mono uppercase tracking-widest">Required role</TableHead>
-              <TableHead className="text-[10px] font-mono uppercase tracking-widest text-right">Actions</TableHead>
+              <TableHead className="text-[10px] font-mono uppercase tracking-widest">
+                Required role
+              </TableHead>
+              <TableHead className="text-[10px] font-mono uppercase tracking-widest text-right">
+                Actions
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -93,7 +105,9 @@ function RegistryPage() {
                     {s.environment}
                   </span>
                 </TableCell>
-                <TableCell className="text-xs text-muted-foreground">{ROLE_LABEL[s.requiredRole]}</TableCell>
+                <TableCell className="text-xs text-muted-foreground">
+                  {ROLE_LABEL[s.requiredRole]}
+                </TableCell>
                 <TableCell className="text-right">
                   <div className="flex justify-end gap-1">
                     <Button asChild variant="ghost" size="sm" disabled={!allowed}>
@@ -112,7 +126,8 @@ function RegistryPage() {
                           <AlertDialogHeader>
                             <AlertDialogTitle>Disable {s.name}?</AlertDialogTitle>
                             <AlertDialogDescription>
-                              This service will be hidden from launch. Audit log will record this action. You can re-enable it later from edit.
+                              This service will be hidden from launch. Audit log will record this
+                              action. You can re-enable it later from edit.
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>

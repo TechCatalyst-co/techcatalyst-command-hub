@@ -19,12 +19,21 @@ export const Route = createFileRoute("/_app/dashboard")({
 });
 
 function Dashboard() {
-  const { currentUser, services, profiles, notifications, auditLogs, logAudit } = useStore();
+  const {
+    currentUser,
+    services,
+    profiles,
+    notifications,
+    auditLogs,
+    launchService: launch,
+  } = useStore();
   if (!currentUser) return null;
 
   const activeServices = services.filter((s) => s.status === "active");
   const onlineCount = services.filter((s) => s.health === "online").length;
-  const incidents = services.filter((s) => s.health === "degraded" || s.health === "offline").length;
+  const incidents = services.filter(
+    (s) => s.health === "degraded" || s.health === "offline",
+  ).length;
   const activeUsers = profiles.filter((p) => p.status === "active").length;
   const recentAlerts = notifications.slice(0, 4);
   const recentAudit = auditLogs.slice(0, 5);
@@ -35,14 +44,10 @@ function Dashboard() {
     return acc;
   }, {});
 
-  const launchService = (svcId: string, svcName: string, url?: string) => {
-    logAudit({ action: "service.launched", targetType: "service", targetId: svcId, targetLabel: svcName });
-    if (url) {
-      window.open(url, "_blank", "noopener,noreferrer");
-      toast.success(`Launching ${svcName}…`);
-    } else {
-      toast.info(`${svcName} is not yet available.`);
-    }
+  const launchService = (id: string, name: string) => {
+    const result = launch(id);
+    if (result.ok) toast.success(`Launching ${name}…`);
+    else toast.error(result.error ?? `Unable to launch ${name}.`);
   };
 
   return (
@@ -60,13 +65,19 @@ function Dashboard() {
               Welcome back, <span className="text-glow">{currentUser.fullName.split(" ")[0]}</span>.
             </h1>
             <p className="text-muted-foreground mt-2 max-w-xl">
-              You have <span className="text-foreground font-mono">{notifications.filter((n) => !n.isRead).length}</span> unread alerts and{" "}
-              <span className="text-foreground font-mono">{activeServices.length}</span> active services in production.
+              You have{" "}
+              <span className="text-foreground font-mono">
+                {notifications.filter((n) => !n.isRead).length}
+              </span>{" "}
+              unread alerts and{" "}
+              <span className="text-foreground font-mono">{activeServices.length}</span> active
+              services in production.
             </p>
             <div className="mt-4 flex items-center gap-3">
               <RoleBadge role={currentUser.role} />
               <span className="text-xs font-mono text-muted-foreground">
-                Last sign-in: {currentUser.lastLoginAt ? new Date(currentUser.lastLoginAt).toLocaleString() : "—"}
+                Last sign-in:{" "}
+                {currentUser.lastLoginAt ? new Date(currentUser.lastLoginAt).toLocaleString() : "—"}
               </span>
             </div>
           </div>
@@ -74,7 +85,11 @@ function Dashboard() {
             <Button asChild className="bg-foreground text-background hover:bg-glow">
               <Link to="/services">Browse services</Link>
             </Button>
-            <Button asChild variant="outline" className="border-border bg-surface/40 hover:bg-white/[0.04]">
+            <Button
+              asChild
+              variant="outline"
+              className="border-border bg-surface/40 hover:bg-white/[0.04]"
+            >
               <Link to="/registry/new">Onboard service</Link>
             </Button>
           </div>
@@ -83,10 +98,32 @@ function Dashboard() {
 
       {/* Stat grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard label="Active services" value={activeServices.length.toString()} sub={`${services.length} total`} icon={Boxes} />
-        <StatCard label="Health online" value={`${onlineCount}/${services.length}`} sub="across all envs" icon={Activity} accent="success" />
-        <StatCard label="Active users" value={activeUsers.toString()} sub={`${profiles.length} total`} icon={Users} />
-        <StatCard label="Open incidents" value={incidents.toString()} sub="needs attention" icon={Zap} accent={incidents > 0 ? "alert" : "neutral"} />
+        <StatCard
+          label="Active services"
+          value={activeServices.length.toString()}
+          sub={`${services.length} total`}
+          icon={Boxes}
+        />
+        <StatCard
+          label="Health online"
+          value={`${onlineCount}/${services.length}`}
+          sub="across all envs"
+          icon={Activity}
+          accent="success"
+        />
+        <StatCard
+          label="Active users"
+          value={activeUsers.toString()}
+          sub={`${profiles.length} total`}
+          icon={Users}
+        />
+        <StatCard
+          label="Open incidents"
+          value={incidents.toString()}
+          sub="needs attention"
+          icon={Zap}
+          accent={incidents > 0 ? "alert" : "neutral"}
+        />
       </div>
 
       {/* Quick actions */}
@@ -114,7 +151,9 @@ function Dashboard() {
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-xl font-semibold tracking-tight">Service catalog</h2>
-              <p className="text-sm text-muted-foreground">Grouped by category. Launch or manage from here.</p>
+              <p className="text-sm text-muted-foreground">
+                Grouped by category. Launch or manage from here.
+              </p>
             </div>
             <Button asChild variant="ghost" size="sm">
               <Link to="/services">View all →</Link>
@@ -124,7 +163,9 @@ function Dashboard() {
           {Object.entries(grouped).map(([category, items]) => (
             <div key={category} className="space-y-3">
               <div className="flex items-center gap-3">
-                <h3 className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-glow">{category}</h3>
+                <h3 className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-glow">
+                  {category}
+                </h3>
                 <div className="h-px flex-1 bg-border" />
                 <span className="text-[10px] font-mono text-muted-foreground">{items.length}</span>
               </div>
@@ -143,14 +184,16 @@ function Dashboard() {
                       </div>
                       <ServiceStatusBadge status={s.status} />
                     </div>
-                    <p className="text-xs text-muted-foreground line-clamp-2 mb-4">{s.description}</p>
+                    <p className="text-xs text-muted-foreground line-clamp-2 mb-4">
+                      {s.description}
+                    </p>
                     <div className="flex items-center justify-between pt-3 border-t border-border/60">
                       <HealthBadge status={s.health} />
                       <Button
                         size="sm"
                         variant="ghost"
                         disabled={!canLaunchService(currentUser, s)}
-                        onClick={() => launchService(s.id, s.name, s.serviceUrl)}
+                        onClick={() => launchService(s.id, s.name)}
                         className="text-glow hover:text-glow hover:bg-glow/10 disabled:opacity-30"
                       >
                         Launch
@@ -243,18 +286,18 @@ function StatCard({
   accent?: "neutral" | "success" | "alert";
 }) {
   const accentCls =
-    accent === "success"
-      ? "text-success"
-      : accent === "alert"
-        ? "text-alert"
-        : "text-glow";
+    accent === "success" ? "text-success" : accent === "alert" ? "text-alert" : "text-glow";
   return (
     <Card className="bg-surface/60 border-border p-5 relative overflow-hidden">
       <div className={`absolute top-3 right-3 ${accentCls}`}>
         <Icon className="size-4 opacity-60" />
       </div>
-      <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">{label}</p>
-      <p className="text-3xl font-semibold tracking-tighter text-foreground font-mono mt-2">{value}</p>
+      <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+        {label}
+      </p>
+      <p className="text-3xl font-semibold tracking-tighter text-foreground font-mono mt-2">
+        {value}
+      </p>
       <p className="text-[10px] font-mono text-muted-foreground mt-1">{sub}</p>
     </Card>
   );

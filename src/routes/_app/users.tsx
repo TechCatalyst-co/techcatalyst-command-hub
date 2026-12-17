@@ -48,11 +48,16 @@ function UsersPage() {
   const [newRole, setNewRole] = useState<UserRole>("read_only");
 
   if (!canManageUsers(currentUser)) {
-    return <PageHeader title="Insufficient permissions" description="Platform Admin role required." />;
+    return (
+      <PageHeader title="Insufficient permissions" description="Platform Admin role required." />
+    );
   }
 
   const filtered = profiles.filter(
-    (p) => !search || p.fullName.toLowerCase().includes(search.toLowerCase()) || p.email.toLowerCase().includes(search.toLowerCase()),
+    (p) =>
+      !search ||
+      p.fullName.toLowerCase().includes(search.toLowerCase()) ||
+      p.email.toLowerCase().includes(search.toLowerCase()),
   );
 
   return (
@@ -64,36 +69,74 @@ function UsersPage() {
         actions={
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-              <Button className="bg-foreground text-background hover:bg-glow"><Plus className="size-4 mr-1" /> Invite user</Button>
+              <Button className="bg-foreground text-background hover:bg-glow">
+                <Plus className="size-4 mr-1" /> Invite user
+              </Button>
             </DialogTrigger>
             <DialogContent className="bg-surface border-border">
-              <DialogHeader><DialogTitle>Invite a new user</DialogTitle></DialogHeader>
+              <DialogHeader>
+                <DialogTitle>Invite a new user</DialogTitle>
+              </DialogHeader>
               <div className="space-y-4">
-                <div><Label>Full name</Label><Input value={newName} onChange={(e) => setNewName(e.target.value)} className="mt-2 bg-background/40" /></div>
-                <div><Label>Email</Label><Input type="email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} className="mt-2 bg-background/40 font-mono" /></div>
+                <div>
+                  <Label>Full name</Label>
+                  <Input
+                    value={newName}
+                    onChange={(e) => setNewName(e.target.value)}
+                    className="mt-2 bg-background/40"
+                  />
+                </div>
+                <div>
+                  <Label>Email</Label>
+                  <Input
+                    type="email"
+                    value={newEmail}
+                    onChange={(e) => setNewEmail(e.target.value)}
+                    className="mt-2 bg-background/40 font-mono"
+                  />
+                </div>
                 <div>
                   <Label>Role</Label>
                   <Select value={newRole} onValueChange={(v) => setNewRole(v as UserRole)}>
-                    <SelectTrigger className="mt-2 bg-background/40"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="mt-2 bg-background/40">
+                      <SelectValue />
+                    </SelectTrigger>
                     <SelectContent>
-                      {(["read_only", "billing_admin", "support_admin", "platform_admin", "super_admin"] as UserRole[]).map((r) => (
-                        <SelectItem key={r} value={r}>{ROLE_LABEL[r]}</SelectItem>
+                      {(
+                        [
+                          "read_only",
+                          "billing_admin",
+                          "support_admin",
+                          "platform_admin",
+                          "super_admin",
+                        ] as UserRole[]
+                      ).map((r) => (
+                        <SelectItem key={r} value={r}>
+                          {ROLE_LABEL[r]}
+                        </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </div>
               </div>
               <DialogFooter>
-                <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
+                <Button variant="outline" onClick={() => setOpen(false)}>
+                  Cancel
+                </Button>
                 <Button
                   onClick={() => {
                     if (!newName || !newEmail) return toast.error("Name and email required.");
                     inviteUser(newEmail, newName, newRole);
                     toast.success("Invitation sent.");
-                    setNewName(""); setNewEmail(""); setNewRole("read_only"); setOpen(false);
+                    setNewName("");
+                    setNewEmail("");
+                    setNewRole("read_only");
+                    setOpen(false);
                   }}
                   className="bg-foreground text-background hover:bg-glow"
-                >Send invitation</Button>
+                >
+                  Send invitation
+                </Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
@@ -101,19 +144,36 @@ function UsersPage() {
       />
 
       <Card className="bg-surface/60 border-border p-4">
-        <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by name or email…" className="bg-background/40" />
+        <Input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search by name or email…"
+          className="bg-background/40"
+        />
       </Card>
 
       <Card className="bg-surface/60 border-border overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow className="border-border hover:bg-transparent">
-              <TableHead className="text-[10px] font-mono uppercase tracking-widest">User</TableHead>
-              <TableHead className="text-[10px] font-mono uppercase tracking-widest">Role</TableHead>
-              <TableHead className="text-[10px] font-mono uppercase tracking-widest">Status</TableHead>
-              <TableHead className="text-[10px] font-mono uppercase tracking-widest">Services</TableHead>
-              <TableHead className="text-[10px] font-mono uppercase tracking-widest">Last login</TableHead>
-              <TableHead className="text-right text-[10px] font-mono uppercase tracking-widest">Actions</TableHead>
+              <TableHead className="text-[10px] font-mono uppercase tracking-widest">
+                User
+              </TableHead>
+              <TableHead className="text-[10px] font-mono uppercase tracking-widest">
+                Role
+              </TableHead>
+              <TableHead className="text-[10px] font-mono uppercase tracking-widest">
+                Status
+              </TableHead>
+              <TableHead className="text-[10px] font-mono uppercase tracking-widest">
+                Services
+              </TableHead>
+              <TableHead className="text-[10px] font-mono uppercase tracking-widest">
+                Last login
+              </TableHead>
+              <TableHead className="text-right text-[10px] font-mono uppercase tracking-widest">
+                Actions
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -124,22 +184,53 @@ function UsersPage() {
                   <p className="text-xs font-mono text-muted-foreground">{p.email}</p>
                 </TableCell>
                 <TableCell>
-                  <Select value={p.role} onValueChange={(v) => { updateUser(p.id, { role: v as UserRole }); toast.success("Role updated."); }}>
-                    <SelectTrigger className="w-44 bg-background/40 h-8"><SelectValue /></SelectTrigger>
+                  <Select
+                    value={p.role}
+                    onValueChange={(v) => {
+                      updateUser(p.id, { role: v as UserRole });
+                      toast.success("Role updated.");
+                    }}
+                  >
+                    <SelectTrigger className="w-44 bg-background/40 h-8">
+                      <SelectValue />
+                    </SelectTrigger>
                     <SelectContent>
-                      {(["read_only", "billing_admin", "support_admin", "platform_admin", "super_admin"] as UserRole[]).map((r) => (
-                        <SelectItem key={r} value={r}>{ROLE_LABEL[r]}</SelectItem>
+                      {(
+                        [
+                          "read_only",
+                          "billing_admin",
+                          "support_admin",
+                          "platform_admin",
+                          "super_admin",
+                        ] as UserRole[]
+                      ).map((r) => (
+                        <SelectItem key={r} value={r}>
+                          {ROLE_LABEL[r]}
+                        </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </TableCell>
-                <TableCell><UserStatusBadge status={p.status} /></TableCell>
-                <TableCell><span className="text-xs font-mono text-muted-foreground">{p.assignedServiceIds.length}</span></TableCell>
+                <TableCell>
+                  <UserStatusBadge status={p.status} />
+                </TableCell>
+                <TableCell>
+                  <span className="text-xs font-mono text-muted-foreground">
+                    {p.assignedServiceIds.length}
+                  </span>
+                </TableCell>
                 <TableCell className="text-xs font-mono text-muted-foreground">
                   {p.lastLoginAt ? new Date(p.lastLoginAt).toLocaleDateString() : "—"}
                 </TableCell>
                 <TableCell className="text-right">
-                  <Button variant="ghost" size="sm" onClick={() => { toggleUserStatus(p.id); toast.success("Status updated."); }}>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      toggleUserStatus(p.id);
+                      toast.success("Status updated.");
+                    }}
+                  >
                     <UserCog className="size-3.5 mr-1" />
                     {p.status === "active" ? "Suspend" : "Activate"}
                   </Button>

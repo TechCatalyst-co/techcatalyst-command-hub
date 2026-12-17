@@ -4,11 +4,7 @@
 // queries and enforce all permissions server-side via RLS + has_role().
 
 export type UserRole =
-  | "super_admin"
-  | "platform_admin"
-  | "support_admin"
-  | "billing_admin"
-  | "read_only";
+  "super_admin" | "platform_admin" | "support_admin" | "billing_admin" | "read_only";
 
 export type UserStatus = "active" | "invited" | "suspended" | "disabled";
 
@@ -107,12 +103,7 @@ export interface AuditLog {
 }
 
 export type NotificationType =
-  | "service_down"
-  | "maintenance"
-  | "access_change"
-  | "service_added"
-  | "billing"
-  | "security";
+  "service_down" | "maintenance" | "access_change" | "service_added" | "billing" | "security";
 
 export interface AppNotification {
   id: string;
@@ -167,6 +158,10 @@ export function canManageServices(user: Profile | null): boolean {
 }
 
 export function canManageUsers(user: Profile | null): boolean {
+  return hasRole(user, "platform_admin");
+}
+
+export function canManageSettings(user: Profile | null): boolean {
   return hasRole(user, "platform_admin");
 }
 
