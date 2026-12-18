@@ -2,8 +2,11 @@ version: 2
 updates:
   - package-ecosystem: npm
     directory: /
+    # PRs go to development so they're reviewed there before reaching main.
+    target-branch: development
     schedule:
       interval: weekly
+    open-pull-requests-limit: 5
     groups:
       radix:
         patterns: ["@radix-ui/*"]
@@ -13,5 +16,6 @@ updates:
         update-types: [minor, patch]
   - package-ecosystem: github-actions
     directory: /
+    target-branch: development
     schedule:
       interval: monthly
