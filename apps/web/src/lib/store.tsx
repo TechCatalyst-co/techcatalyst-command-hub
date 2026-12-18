@@ -168,6 +168,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    // refresh() only sets state after awaiting the API, so this doesn't cascade renders.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- async load on mount
     void refresh().catch(() => setSession("signed_out"));
   }, [refresh]);
 
