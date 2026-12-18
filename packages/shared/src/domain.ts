@@ -55,9 +55,15 @@ export interface Service {
   description: string;
   category: string;
   serviceUrl?: string;
+  /** Optional URL the health checker probes instead of serviceUrl, e.g. a /healthz endpoint. */
+  healthCheckUrl?: string;
   iconKey?: string;
   status: ServiceStatus;
   health: HealthStatus;
+  /** When health was last set, by the checker or by hand. */
+  healthCheckedAt?: string;
+  /** Response time of the most recent successful automated check. */
+  lastLatencyMs?: number;
   environment: ServiceEnvironment;
   accessType: ServiceAccessType;
   requiredRole: UserRole;
@@ -129,6 +135,17 @@ export interface AppNotification {
   severity: "info" | "warning" | "critical";
   isRead: boolean;
   createdAt: string;
+}
+
+/** Automated health check results for one service over the last 24 hours. */
+export interface ServiceUptime {
+  serviceId: string;
+  checks: number;
+  /** Share of successful checks, 0-1; null when there were no checks. */
+  uptime: number | null;
+  avgLatencyMs: number | null;
+  /** One entry per hour that had checks, oldest first. */
+  hourly: { hour: string; uptime: number }[];
 }
 
 export interface ServiceCategory {

@@ -1,7 +1,12 @@
 import { defineConfig } from "tsup";
 
 export default defineConfig({
-  entry: ["src/index.ts", "src/scripts/ensure-indexes.ts", "src/scripts/bootstrap.ts"],
+  entry: [
+    "src/index.ts",
+    "src/scripts/ensure-indexes.ts",
+    "src/scripts/bootstrap.ts",
+    "src/scripts/health-check.ts",
+  ],
   format: ["esm"],
   platform: "node",
   target: "node22",

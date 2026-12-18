@@ -21,6 +21,7 @@ import {
   toService,
   toSsoConfig,
 } from "../data";
+import { uptimeSummary } from "../health/uptime";
 import { requireRole } from "../middleware/auth";
 import { jsonBody, parse } from "../validate";
 
@@ -61,6 +62,10 @@ export function serviceRoutes({ db }: Services) {
       .sort({ sortOrder: 1 })
       .toArray();
     return c.json({ categories: docs.map(toCategory) });
+  });
+
+  app.get("/uptime", async (c) => {
+    return c.json({ uptime: await uptimeSummary(db, c.get("tenant").id) });
   });
 
   app.get("/sso-configs", requireRole("platform_admin"), async (c) => {
@@ -114,11 +119,18 @@ export function serviceRoutes({ db }: Services) {
     const tenantId = c.get("tenant").id;
     const before = await getOwned(tenantId, c.req.param("id"));
     const patch = parse(servicePatchSchema, await jsonBody(c.req));
+    // Empty strings clear optional URLs.
+    const set: Record<string, unknown> = { updatedAt: new Date() };
+    const unset: Record<string, ""> = {};
+    for (const [k, v] of Object.entries(patch)) {
+      if (v === "") unset[k] = "";
+      else set[k] = v;
+    }
     let after;
     try {
       after = await services(db).findOneAndUpdate(
         { _id: before._id, tenantId },
-        { $set: { ...patch, updatedAt: new Date() } },
+        Object.keys(unset).length ? { $set: set, $unset: unset } : { $set: set },
         { returnDocument: "after" },
       );
     } catch (e) {
@@ -169,7 +181,7 @@ export function serviceRoutes({ db }: Services) {
     const before = await getOwned(tenantId, c.req.param("id"));
     const after = await services(db).findOneAndUpdate(
       { _id: before._id, tenantId },
-      { $set: { health, healthCheckedAt: new Date(), updatedAt: new Date() } },
+      { $set: { health, healthFailures: 0, healthCheckedAt: new Date(), updatedAt: new Date() } },
       { returnDocument: "after" },
     );
     if (health !== before.health) {

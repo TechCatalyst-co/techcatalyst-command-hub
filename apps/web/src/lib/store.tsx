@@ -76,6 +76,8 @@ interface StoreActions {
   /** Re-fetches the newest audit entries (pages call this on open). */
   reloadAudit: () => Promise<void>;
   reloadNotifications: () => Promise<void>;
+  /** Re-fetches services (the Health page polls this for automated check results). */
+  reloadServices: () => Promise<void>;
   markNotificationRead: (id: string) => Promise<void>;
   addNotification: (n: {
     title: string;
@@ -331,6 +333,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (res) patch({ notifications: res.notifications });
   }, []);
 
+  const pollServices = useCallback(async () => {
+    const res = await attempt(() => api<{ services: Service[] }>("/v1/services"));
+    if (res) patch({ services: res.services });
+  }, []);
+
   const markNotificationRead: StoreActions["markNotificationRead"] = useCallback(async (id) => {
     setData((d) => ({
       ...d,
@@ -369,6 +376,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       loadMoreAudit,
       reloadAudit,
       reloadNotifications,
+      reloadServices: pollServices,
       markNotificationRead,
       addNotification,
     }),
