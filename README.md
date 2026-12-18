@@ -1,5 +1,8 @@
 # TechCatalyst Command Center
 
+[![CI (main)](https://github.com/TechCatalyst-co/techcatalyst-command-center/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/TechCatalyst-co/techcatalyst-command-center/actions/workflows/ci.yml?query=branch%3Amain)
+[![CI (development)](https://github.com/TechCatalyst-co/techcatalyst-command-center/actions/workflows/ci.yml/badge.svg?branch=development)](https://github.com/TechCatalyst-co/techcatalyst-command-center/actions/workflows/ci.yml?query=branch%3Adevelopment)
+
 Central hub for monitoring and launching every service and website TechCatalyst hosts or maintains.
 
 The product requirements live in [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md); deployment steps are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).

@@ -75,6 +75,8 @@ function HealthPage() {
   }, []);
 
   useEffect(() => {
+    // load() only sets state after the request resolves, so this doesn't cascade renders.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- async fetch on mount
     void load();
     const timer = setInterval(() => {
       void load();
