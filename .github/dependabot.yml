@@ -14,6 +14,19 @@ updates:
         patterns: ["@tanstack/*"]
       minor-and-patch:
         update-types: [minor, patch]
+    # Majors held back until the ecosystem supports them. Remove a rule to adopt it.
+    ignore:
+      # ESLint 10: eslint-plugin-react-hooks and friends don't support it yet.
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@eslint/js"
+        update-types: ["version-update:semver-major"]
+      # TypeScript 7: typescript-eslint doesn't support it yet.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      # Types must match the Node 22 runtime on Render; bump with NODE_VERSION.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     target-branch: development
