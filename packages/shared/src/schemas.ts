@@ -38,6 +38,7 @@ export const serviceInputSchema = z.object({
   description: z.string().trim().min(2).max(2000),
   category: z.string().trim().min(1).max(80),
   serviceUrl: serviceUrlSchema.optional(),
+  healthCheckUrl: serviceUrlSchema.optional(),
   iconKey: z.string().max(64).optional(),
   status: serviceStatusSchema,
   environment: serviceEnvironmentSchema,
@@ -50,6 +51,9 @@ export type ServiceInput = z.infer<typeof serviceInputSchema>;
 
 export const servicePatchSchema = serviceInputSchema.partial().extend({
   health: healthStatusSchema.optional(),
+  // An empty string clears the URL.
+  serviceUrl: serviceUrlSchema.or(z.literal("")).optional(),
+  healthCheckUrl: serviceUrlSchema.or(z.literal("")).optional(),
 });
 export type ServicePatch = z.infer<typeof servicePatchSchema>;
 

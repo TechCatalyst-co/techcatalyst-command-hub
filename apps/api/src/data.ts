@@ -14,8 +14,10 @@ type Doc<T extends { id: string }, Dates extends keyof T = never> = Omit<T, "id"
 } & { [K in Dates]: Date };
 
 export type TenantDoc = Doc<Tenant, "createdAt"> & { security: TenantSecurity };
-export type ServiceDoc = Doc<Service, "createdAt" | "updatedAt"> & {
+export type ServiceDoc = Doc<Omit<Service, "healthCheckedAt">, "createdAt" | "updatedAt"> & {
   healthCheckedAt?: Date;
+  /** Consecutive failed automated checks; a service goes offline after two. */
+  healthFailures?: number;
   archivedAt?: Date;
 };
 export type CategoryDoc = Doc<ServiceCategory, "createdAt">;
@@ -40,10 +42,19 @@ export function toTenant(d: TenantDoc): Tenant {
 }
 
 export function toService(d: ServiceDoc): Service {
-  const { _id, createdAt, updatedAt, healthCheckedAt: _h, archivedAt: _a, ...rest } = d;
+  const {
+    _id,
+    createdAt,
+    updatedAt,
+    healthCheckedAt,
+    healthFailures: _f,
+    archivedAt: _a,
+    ...rest
+  } = d;
   return {
     ...rest,
     id: _id,
+    healthCheckedAt: iso(healthCheckedAt),
     createdAt: createdAt.toISOString(),
     updatedAt: updatedAt.toISOString(),
   };

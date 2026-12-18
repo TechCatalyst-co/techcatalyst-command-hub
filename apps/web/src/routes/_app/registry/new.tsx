@@ -61,6 +61,7 @@ function NewServiceForm() {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [serviceUrl, setServiceUrl] = useState("");
+  const [healthCheckUrl, setHealthCheckUrl] = useState("");
   const [category, setCategory] = useState(categories[0]?.name ?? "Internal Tools");
   const [environment, setEnvironment] = useState<ServiceEnvironment>("production");
   const [status, setStatus] = useState<ServiceStatus>("active");
@@ -72,7 +73,9 @@ function NewServiceForm() {
   const [ssoClientId, setSsoClientId] = useState("");
   const [ssoRedirect, setSsoRedirect] = useState("");
 
-  const urlInvalid = serviceUrl.trim() !== "" && !parseServiceUrl(serviceUrl);
+  const urlInvalid =
+    (serviceUrl.trim() !== "" && !parseServiceUrl(serviceUrl)) ||
+    (healthCheckUrl.trim() !== "" && !parseServiceUrl(healthCheckUrl));
   const canNext =
     step === 0 ? name.trim().length > 1 && description.trim().length > 1 && !urlInvalid : true;
 
@@ -84,7 +87,8 @@ function NewServiceForm() {
     const created = await addService({
       name,
       description,
-      serviceUrl: serviceUrl || undefined,
+      serviceUrl: serviceUrl.trim() || undefined,
+      healthCheckUrl: healthCheckUrl.trim() || undefined,
       category,
       environment,
       status: asDraft ? "coming_soon" : status,
@@ -169,6 +173,15 @@ function NewServiceForm() {
                 onChange={(e) => setServiceUrl(e.target.value)}
                 placeholder="https://"
                 aria-invalid={urlInvalid}
+                className="mt-2 bg-background/40 font-mono"
+              />
+            </div>
+            <div>
+              <Label>Health check URL (optional)</Label>
+              <Input
+                value={healthCheckUrl}
+                onChange={(e) => setHealthCheckUrl(e.target.value)}
+                placeholder="Defaults to the service URL, e.g. https://app.example.com/healthz"
                 className="mt-2 bg-background/40 font-mono"
               />
               {urlInvalid && <p className="mt-1 text-xs text-destructive">{SERVICE_URL_HINT}</p>}

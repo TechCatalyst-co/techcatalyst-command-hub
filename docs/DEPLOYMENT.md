@@ -41,6 +41,21 @@ Indexes and the `healthChecks` time-series collection are created automatically 
 
 6. After the first sign-in from the real site, check the API log line for a request: if the audit log shows no IP for sign-ins, set `CLIENT_IP_HEADER` to the header Render forwards (for example `true-client-ip`).
 
+### Health checks (cron job)
+
+The Blueprint also creates `command-center-health`, a Render cron job that runs every minute (`npm run health:check`). Set its `MONGODB_URI` to the same value as the API's when prompted. Render bills cron jobs by run time; each run takes a few seconds.
+
+Each run probes every **active** service that has a URL. It uses the optional _Health check URL_ when set (for example a `/healthz` endpoint), otherwise the launch URL.
+
+- A response under 500 (including redirects and 401/403 from login pages) counts as up. A 5xx, timeout (10s) or connection error counts as a failure.
+- A response slower than 3s marks the service **degraded**. Two failures in a row mark it **offline**, so one blip doesn't page anyone.
+- Every change is audited as `system` and creates a notification, including one when a service recovers.
+- Samples are kept for 90 days in the `healthChecks` time-series collection and feed the 24h uptime on the Health page.
+- Only public `https://` addresses are probed. Private, loopback, link-local and cloud-metadata addresses are refused, after DNS resolution, so the checker can't be used to reach internal systems.
+- Setting a service's health to _Maintenance_ by hand pauses its checks until you set it back.
+
+To run one round locally against your `.env` database: `npm run build -w @techcatalyst/api && npm run health:check -w @techcatalyst/api`.
+
 ## 4. Netlify (web)
 
 1. _Add new site_ → _Import from Git_ → this repo.

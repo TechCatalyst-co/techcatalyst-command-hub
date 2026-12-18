@@ -25,6 +25,8 @@ export const COLLECTION_INDEXES: Record<string, IndexDescription[]> = {
     { key: { tenantId: 1, userId: 1, createdAt: -1 } },
   ],
   notifications: [{ key: { tenantId: 1, createdAt: -1 } }],
+  // Time-series secondary index for the per-tenant uptime summary.
+  healthChecks: [{ key: { "meta.tenantId": 1, checkedAt: -1 } }],
 };
 
 /** Time-series collection for uptime/latency samples from the health worker. */

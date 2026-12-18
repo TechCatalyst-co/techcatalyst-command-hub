@@ -72,22 +72,26 @@ function EditServiceForm({ service }: { service: Service }) {
   const [name, setName] = useState(service.name);
   const [description, setDescription] = useState(service.description);
   const [serviceUrl, setServiceUrl] = useState(service.serviceUrl ?? "");
+  const [healthCheckUrl, setHealthCheckUrl] = useState(service.healthCheckUrl ?? "");
   const [status, setStatus] = useState<ServiceStatus>(service.status);
   const [health, setHealth] = useState<HealthStatus>(service.health);
   const [requiredRole, setRequiredRole] = useState<UserRole>(service.requiredRole);
   const [notes, setNotes] = useState(service.notes ?? "");
 
   const urlInvalid = serviceUrl.trim() !== "" && !parseServiceUrl(serviceUrl);
+  const healthUrlInvalid = healthCheckUrl.trim() !== "" && !parseServiceUrl(healthCheckUrl);
 
   const save = async () => {
-    if (urlInvalid) {
+    if (urlInvalid || healthUrlInvalid) {
       toast.error(SERVICE_URL_HINT);
       return;
     }
     const ok = await updateService(service.id, {
       name,
       description,
-      serviceUrl: serviceUrl.trim() || undefined,
+      // Empty strings clear the URLs.
+      serviceUrl: serviceUrl.trim(),
+      healthCheckUrl: healthCheckUrl.trim(),
       status,
       health,
       requiredRole,
@@ -133,6 +137,17 @@ function EditServiceForm({ service }: { service: Service }) {
             className="mt-2 bg-background/40 font-mono"
           />
           {urlInvalid && <p className="mt-1 text-xs text-destructive">{SERVICE_URL_HINT}</p>}
+        </div>
+        <div>
+          <Label>Health check URL (optional)</Label>
+          <Input
+            value={healthCheckUrl}
+            onChange={(e) => setHealthCheckUrl(e.target.value)}
+            aria-invalid={healthUrlInvalid}
+            placeholder="Defaults to the service URL, e.g. https://app.example.com/healthz"
+            className="mt-2 bg-background/40 font-mono"
+          />
+          {healthUrlInvalid && <p className="mt-1 text-xs text-destructive">{SERVICE_URL_HINT}</p>}
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
