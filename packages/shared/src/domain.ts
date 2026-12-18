@@ -23,7 +23,16 @@ export interface Tenant {
   primaryColor: string;
   status: "active" | "suspended";
   createdAt: string;
+  /** Tenant security policy, enforced by the API. */
+  security?: TenantSecurity;
 }
+
+export interface TenantSecurity {
+  /** Platform Admins and above must enrol TOTP before using the hub. */
+  requireMfaForAdmins: boolean;
+}
+
+export const DEFAULT_TENANT_SECURITY: TenantSecurity = { requireMfaForAdmins: true };
 
 export interface Profile {
   id: string;
@@ -35,6 +44,7 @@ export interface Profile {
   lastLoginAt?: string;
   createdAt: string;
   assignedServiceIds: string[];
+  twoFactorEnabled?: boolean;
   avatarSeed?: string;
 }
 
@@ -79,6 +89,11 @@ export type AuditAction =
   | "user.invited"
   | "user.role_changed"
   | "user.deactivated"
+  | "user.activated"
+  | "user.updated"
+  | "user.password_reset"
+  | "user.mfa_disabled"
+  | "service.health_changed"
   | "service.launched"
   | "service.created"
   | "service.updated"
@@ -174,5 +189,37 @@ export function canLaunchService(user: Profile | null, service: Service): boolea
   if (user.status !== "active") return false;
   if (service.status === "disabled" || service.status === "coming_soon") return false;
   if (service.accessType === "admin_only") return hasRole(user, "platform_admin");
-  return hasRole(user, service.requiredRole);
+  if (!hasRole(user, service.requiredRole)) return false;
+  // Platform Admins and above reach every service; everyone else needs the
+  // service assigned to them.
+  return hasRole(user, "platform_admin") || user.assignedServiceIds.includes(service.id);
 }
+
+/** Roles an actor may grant: never above their own, super_admin only by super_admin. */
+export function canAssignRole(actor: Profile | null, role: UserRole): boolean {
+  if (!actor || !hasRole(actor, "platform_admin")) return false;
+  if (role === "super_admin") return actor.role === "super_admin";
+  return ROLE_RANK[role] <= ROLE_RANK[actor.role];
+}
+
+/** Whether `actor` may modify `target` at all (role, status, access). */
+export function canManageUser(
+  actor: Profile | null,
+  target: Pick<Profile, "id" | "role">,
+): boolean {
+  if (!actor || !canManageUsers(actor)) return false;
+  if (actor.id === target.id) return false;
+  if (target.role === "super_admin") return actor.role === "super_admin";
+  return ROLE_RANK[target.role] <= ROLE_RANK[actor.role];
+}
+
+export const DEFAULT_CATEGORIES: { name: string; description: string }[] = [
+  { name: "CRM Platforms", description: "Lead and customer management tools" },
+  { name: "Hosting & Websites", description: "Hosting infrastructure and site admin" },
+  { name: "Billing & Finance", description: "Invoicing, payments, financial ops" },
+  { name: "Website Monitoring", description: "Uptime and health monitoring" },
+  { name: "Booking Platforms", description: "Scheduling and reservations" },
+  { name: "E-Commerce", description: "Storefronts and commerce operations" },
+  { name: "Client Portals", description: "Client-facing portals" },
+  { name: "Internal Tools", description: "Internal operations tooling" },
+];

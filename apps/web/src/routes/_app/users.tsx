@@ -31,7 +31,13 @@ import {
 } from "@/components/ui/table";
 import { RoleBadge, UserStatusBadge } from "@/components/brand/StatusBadge";
 import { useStore } from "@/lib/store";
-import { ROLE_LABEL, canManageUsers, type UserRole } from "@/lib/types";
+import {
+  ROLE_LABEL,
+  canAssignRole,
+  canManageUser,
+  canManageUsers,
+  type UserRole,
+} from "@/lib/types";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_app/users")({
@@ -40,7 +46,8 @@ export const Route = createFileRoute("/_app/users")({
 });
 
 function UsersPage() {
-  const { profiles, currentUser, inviteUser, updateUser, toggleUserStatus } = useStore();
+  const { profiles, currentUser, inviteUser, resendInvite, updateUser, toggleUserStatus } =
+    useStore();
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState(false);
   const [newName, setNewName] = useState("");
@@ -111,7 +118,7 @@ function UsersPage() {
                           "super_admin",
                         ] as UserRole[]
                       ).map((r) => (
-                        <SelectItem key={r} value={r}>
+                        <SelectItem key={r} value={r} disabled={!canAssignRole(currentUser, r)}>
                           {ROLE_LABEL[r]}
                         </SelectItem>
                       ))}
@@ -126,8 +133,9 @@ function UsersPage() {
                 <Button
                   onClick={() => {
                     if (!newName || !newEmail) return toast.error("Name and email required.");
-                    inviteUser(newEmail, newName, newRole);
-                    toast.success("Invitation sent.");
+                    void inviteUser(newEmail, newName, newRole).then(
+                      (ok) => ok && toast.success("Invitation sent."),
+                    );
                     setNewName("");
                     setNewEmail("");
                     setNewRole("read_only");
@@ -186,9 +194,11 @@ function UsersPage() {
                 <TableCell>
                   <Select
                     value={p.role}
+                    disabled={!canManageUser(currentUser, p)}
                     onValueChange={(v) => {
-                      updateUser(p.id, { role: v as UserRole });
-                      toast.success("Role updated.");
+                      void updateUser(p.id, { role: v as UserRole }).then(
+                        (ok) => ok && toast.success("Role updated."),
+                      );
                     }}
                   >
                     <SelectTrigger className="w-44 bg-background/40 h-8">
@@ -204,7 +214,7 @@ function UsersPage() {
                           "super_admin",
                         ] as UserRole[]
                       ).map((r) => (
-                        <SelectItem key={r} value={r}>
+                        <SelectItem key={r} value={r} disabled={!canAssignRole(currentUser, r)}>
                           {ROLE_LABEL[r]}
                         </SelectItem>
                       ))}
@@ -223,17 +233,31 @@ function UsersPage() {
                   {p.lastLoginAt ? new Date(p.lastLoginAt).toLocaleDateString() : "—"}
                 </TableCell>
                 <TableCell className="text-right">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => {
-                      toggleUserStatus(p.id);
-                      toast.success("Status updated.");
-                    }}
-                  >
-                    <UserCog className="size-3.5 mr-1" />
-                    {p.status === "active" ? "Suspend" : "Activate"}
-                  </Button>
+                  {canManageUser(currentUser, p) && p.status === "invited" && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() =>
+                        void resendInvite(p.id).then((ok) => ok && toast.success("Invite resent."))
+                      }
+                    >
+                      Resend invite
+                    </Button>
+                  )}
+                  {canManageUser(currentUser, p) && p.status !== "invited" && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        void toggleUserStatus(p.id).then(
+                          (ok) => ok && toast.success("Status updated."),
+                        );
+                      }}
+                    >
+                      <UserCog className="size-3.5 mr-1" />
+                      {p.status === "active" ? "Suspend" : "Activate"}
+                    </Button>
+                  )}
                 </TableCell>
               </TableRow>
             ))}

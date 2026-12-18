@@ -45,9 +45,7 @@ function Dashboard() {
   }, {});
 
   const launchService = (id: string, name: string) => {
-    const result = launch(id);
-    if (result.ok) toast.success(`Launching ${name}…`);
-    else toast.error(result.error ?? `Unable to launch ${name}.`);
+    void launch(id).then((ok) => ok && toast.success(`Launching ${name}…`));
   };
 
   return (

@@ -13,6 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { RoleBadge } from "@/components/brand/StatusBadge";
+import { canManageSettings } from "@/lib/types";
 import { useStore } from "@/lib/store";
 
 export function AppHeader() {
@@ -85,15 +86,20 @@ export function AppHeader() {
             <RoleBadge role={currentUser.role} />
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
-          <DropdownMenuItem onClick={() => navigate({ to: "/settings" })}>
-            Account settings
+          <DropdownMenuItem onClick={() => navigate({ to: "/account" })}>
+            Account security
           </DropdownMenuItem>
+          {canManageSettings(currentUser) && (
+            <DropdownMenuItem onClick={() => navigate({ to: "/settings" })}>
+              Tenant settings
+            </DropdownMenuItem>
+          )}
           <DropdownMenuSeparator />
           <DropdownMenuItem
             className="text-alert focus:text-alert"
             onClick={() => {
-              signOut();
-              navigate({ to: "/" });
+              // The app layout redirects to /login once the session is cleared.
+              void signOut();
             }}
           >
             <LogOut className="size-4 mr-2" />

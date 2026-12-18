@@ -76,12 +76,12 @@ function NewServiceForm() {
   const canNext =
     step === 0 ? name.trim().length > 1 && description.trim().length > 1 && !urlInvalid : true;
 
-  const publish = (asDraft: boolean) => {
+  const publish = async (asDraft: boolean) => {
     if (urlInvalid) {
       toast.error(SERVICE_URL_HINT);
       return;
     }
-    addService({
+    const created = await addService({
       name,
       description,
       serviceUrl: serviceUrl || undefined,
@@ -95,8 +95,8 @@ function NewServiceForm() {
         .map((t) => t.trim())
         .filter(Boolean),
       notes: notes || undefined,
-      health: "unknown",
     });
+    if (!created) return;
     toast.success(asDraft ? "Saved as draft (Coming Soon)." : `${name} published.`);
     navigate({ to: "/registry" });
   };

@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/brand/Logo";
+import { authClient } from "@/lib/auth-client";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/forgot-password")({
   head: () => ({
@@ -16,6 +18,7 @@ export const Route = createFileRoute("/forgot-password")({
 function ForgotPassword() {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   return (
     <div className="min-h-screen flex items-center justify-center p-6 bg-background">
@@ -23,8 +26,16 @@ function ForgotPassword() {
         <Logo />
         {!sent ? (
           <form
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
+              setLoading(true);
+              const { error } = await authClient.requestPasswordReset({ email });
+              setLoading(false);
+              // Same response whether or not the account exists.
+              if (error?.status === 429) {
+                toast.error("Too many requests. Please wait a few minutes.");
+                return;
+              }
               setSent(true);
             }}
             className="space-y-6"
@@ -48,9 +59,10 @@ function ForgotPassword() {
             </div>
             <Button
               type="submit"
+              disabled={loading}
               className="w-full h-11 bg-foreground text-background hover:bg-glow"
             >
-              Send recovery link
+              {loading ? "Sending…" : "Send recovery link"}
             </Button>
           </form>
         ) : (

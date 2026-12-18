@@ -7,6 +7,8 @@
 
 [build.environment]
   NODE_VERSION = "22"
+  # Public base URL of the API (Render). Baked into the client bundle at build time.
+  VITE_API_URL = "https://api.commandcenter.techcatalyst.co"
 
 [[headers]]
   for = "/*"

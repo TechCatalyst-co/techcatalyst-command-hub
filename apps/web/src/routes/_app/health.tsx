@@ -61,8 +61,9 @@ function HealthPage() {
                 <Select
                   value={s.health}
                   onValueChange={(v) => {
-                    setServiceHealth(s.id, v as HealthStatus);
-                    toast.success("Health updated.");
+                    void setServiceHealth(s.id, v as HealthStatus).then(
+                      (ok) => ok && toast.success("Health updated."),
+                    );
                   }}
                 >
                   <SelectTrigger className="w-40 bg-background/40 h-8">

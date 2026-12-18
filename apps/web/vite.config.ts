@@ -7,5 +7,12 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineConfig({
   server: { port: 3000 },
   resolve: { tsconfigPaths: true },
-  plugins: [tailwindcss(), tanstackStart(), netlify(), viteReact()],
+  plugins: [
+    tailwindcss(),
+    tanstackStart(),
+    // No edge functions are used. Turning off their local emulation means
+    // `npm run dev` doesn't need (or start) a local Deno runtime.
+    netlify({ dev: { edgeFunctions: { enabled: false } } }),
+    viteReact(),
+  ],
 });

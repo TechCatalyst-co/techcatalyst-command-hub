@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { toast } from "sonner";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -15,9 +17,11 @@ export const Route = createFileRoute("/_app/settings")({
 });
 
 function SettingsPage() {
-  const { tenant, categories, ssoConfigs, services, currentUser } = useStore();
+  const { tenant, categories, ssoConfigs, services, currentUser, updateTenant } = useStore();
+  const [name, setName] = useState(tenant?.name ?? "");
+  const [primaryColor, setPrimaryColor] = useState(tenant?.primaryColor ?? "#1e4290");
 
-  if (!canManageSettings(currentUser)) {
+  if (!tenant || !canManageSettings(currentUser)) {
     return (
       <PageHeader
         title="Insufficient permissions"
@@ -49,13 +53,28 @@ function SettingsPage() {
           <Card className="bg-surface/60 border-border p-6 space-y-4">
             <div>
               <Label>Company name</Label>
-              <Input defaultValue={tenant.name} className="mt-2 bg-background/40" />
+              <Input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="mt-2 bg-background/40"
+              />
             </div>
             <div>
               <Label>Tenant slug</Label>
-              <Input defaultValue={tenant.slug} className="mt-2 bg-background/40 font-mono" />
+              <Input
+                value={tenant.slug}
+                readOnly
+                className="mt-2 bg-background/40 font-mono opacity-70"
+              />
             </div>
-            <Button className="bg-foreground text-background hover:bg-glow">Save changes</Button>
+            <Button
+              onClick={() =>
+                void updateTenant({ name }).then((ok) => ok && toast.success("Company updated."))
+              }
+              className="bg-foreground text-background hover:bg-glow"
+            >
+              Save changes
+            </Button>
           </Card>
         </TabsContent>
 
@@ -64,14 +83,21 @@ function SettingsPage() {
             <div>
               <Label>Primary color</Label>
               <Input
-                defaultValue={tenant.primaryColor}
+                value={primaryColor}
+                onChange={(e) => setPrimaryColor(e.target.value)}
                 className="mt-2 bg-background/40 font-mono"
               />
             </div>
-            <div>
-              <Label>Logo URL</Label>
-              <Input placeholder="https://" className="mt-2 bg-background/40 font-mono" />
-            </div>
+            <Button
+              onClick={() =>
+                void updateTenant({ primaryColor }).then(
+                  (ok) => ok && toast.success("Branding updated."),
+                )
+              }
+              className="bg-foreground text-background hover:bg-glow"
+            >
+              Save branding
+            </Button>
             <p className="text-xs text-muted-foreground">
               Tenant-scoped branding. White-label ready for future tenants.
             </p>
@@ -80,11 +106,25 @@ function SettingsPage() {
 
         <TabsContent value="security">
           <Card className="bg-surface/60 border-border p-6 space-y-5">
+            <div className="flex items-start justify-between gap-4 pb-4 border-b border-border">
+              <div>
+                <p className="font-medium">Require MFA for admin roles</p>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Platform Admins and Super Admins must enrol an authenticator app before using the
+                  hub. Only a Super Admin can change this.
+                </p>
+              </div>
+              <Switch
+                checked={tenant.security?.requireMfaForAdmins ?? true}
+                disabled={currentUser?.role !== "super_admin"}
+                onCheckedChange={(v) =>
+                  void updateTenant({ security: { requireMfaForAdmins: v } }).then(
+                    (ok) => ok && toast.success("Security policy updated."),
+                  )
+                }
+              />
+            </div>
             {[
-              {
-                label: "Require MFA for all admin roles",
-                desc: "Enforce TOTP at sign-in for elevated roles.",
-              },
               {
                 label: "Auto-suspend after 30 days inactive",
                 desc: "Reduce attack surface from stale accounts.",
@@ -93,20 +133,16 @@ function SettingsPage() {
                 label: "IP allowlist for admin actions",
                 desc: "Restrict mutating endpoints to approved networks.",
               },
-              {
-                label: "Confirm before service disable",
-                desc: "Adds a second-step confirmation dialog.",
-              },
-            ].map((s, i) => (
+            ].map((s) => (
               <div
                 key={s.label}
                 className="flex items-start justify-between gap-4 pb-4 border-b border-border last:border-0 last:pb-0"
               >
                 <div>
                   <p className="font-medium">{s.label}</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">{s.desc}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{s.desc} (Coming soon)</p>
                 </div>
-                <Switch defaultChecked={i !== 2} />
+                <Switch disabled />
               </div>
             ))}
           </Card>

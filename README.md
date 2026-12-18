@@ -14,18 +14,27 @@ The product requirements live in [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md); d
 
 The API is the source of truth for authentication and permissions. Role checks in the web app only decide what to show.
 
-> **Status:** the web app still runs on its in-memory demo store (any password signs in). Real authentication and persistence arrive in the next phase; see the plan linked in the PR.
-
 ## Development
 
 Requires Node 22.12+ (`nvm use`).
 
 ```bash
 npm install            # installs every workspace
-npm run dev:web        # http://localhost:3000
-cp apps/api/.env.example apps/api/.env   # then fill MONGODB_URI
+# MongoDB with transactions needs a replica set; a local single-node one:
+docker run -d --name mongo -p 27017:27017 mongo:8 --replSet rs0
+docker exec mongo mongosh --eval 'rs.initiate({_id:"rs0",members:[{_id:0,host:"127.0.0.1:27017"}]})'
+
+cp apps/api/.env.example apps/api/.env   # MONGODB_URI=mongodb://127.0.0.1:27017/?replicaSet=rs0&directConnection=true
+cp apps/web/.env.example apps/web/.env.local
 npm run dev:api        # http://localhost:8080/healthz
+npm run dev:web        # http://localhost:3000
+
+# First admin (prints the set-password link when Resend isn't configured):
+npm run build -w @techcatalyst/api
+npm run bootstrap -w @techcatalyst/api -- --email you@example.com --name "You"
 ```
+
+API integration tests run against MongoDB when `MONGODB_TEST_URI` is set (CI always sets it).
 
 Before pushing:
 

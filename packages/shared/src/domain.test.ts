@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  canAssignRole,
+  canManageUser,
   canLaunchService,
   canManageServices,
   canManageSettings,
@@ -52,8 +54,11 @@ describe("role matrix", () => {
 });
 
 describe("canLaunchService", () => {
-  it("allows a sufficient active user", () => {
-    expect(canLaunchService(user("support_admin"), service())).toBe(true);
+  it("requires assignment below platform admin", () => {
+    expect(canLaunchService(user("support_admin"), service())).toBe(false);
+    const assigned = { ...user("support_admin"), assignedServiceIds: ["s1"] };
+    expect(canLaunchService(assigned, service())).toBe(true);
+    expect(canLaunchService(user("platform_admin"), service())).toBe(true);
   });
   it("blocks suspended users", () => {
     expect(canLaunchService(user("super_admin", "suspended"), service())).toBe(false);
@@ -66,5 +71,21 @@ describe("canLaunchService", () => {
     const svc = service({ accessType: "admin_only", requiredRole: "read_only" });
     expect(canLaunchService(user("support_admin"), svc)).toBe(false);
     expect(canLaunchService(user("platform_admin"), svc)).toBe(true);
+  });
+});
+
+describe("role delegation", () => {
+  it("never grants above the actor's own role", () => {
+    expect(canAssignRole(user("platform_admin"), "support_admin")).toBe(true);
+    expect(canAssignRole(user("platform_admin"), "super_admin")).toBe(false);
+    expect(canAssignRole(user("super_admin"), "super_admin")).toBe(true);
+    expect(canAssignRole(user("support_admin"), "read_only")).toBe(false);
+  });
+
+  it("blocks self-management and managing higher roles", () => {
+    const actor = user("platform_admin");
+    expect(canManageUser(actor, { id: actor.id, role: "platform_admin" })).toBe(false);
+    expect(canManageUser(actor, { id: "x", role: "super_admin" })).toBe(false);
+    expect(canManageUser(actor, { id: "x", role: "read_only" })).toBe(true);
   });
 });

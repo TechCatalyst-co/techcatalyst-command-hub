@@ -6,11 +6,9 @@ import type { Db, IndexDescription } from "mongodb";
  */
 export const COLLECTION_INDEXES: Record<string, IndexDescription[]> = {
   tenants: [{ key: { slug: 1 }, unique: true }],
-  users: [
-    { key: { email: 1 }, unique: true },
-    { key: { tenantId: 1, role: 1 } },
-    { key: { tenantId: 1, status: 1 } },
-  ],
+  // Better Auth owns `user` (and creates its own email index); these add tenant lookups.
+  user: [{ key: { tenantId: 1, name: 1 } }, { key: { tenantId: 1, status: 1 } }],
+  categories: [{ key: { tenantId: 1, sortOrder: 1 } }],
   services: [
     { key: { tenantId: 1, name: 1 }, unique: true },
     { key: { tenantId: 1, category: 1 } },
