@@ -144,8 +144,8 @@ function Dashboard() {
       </div>
 
       {/* Service catalog + alerts */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 3xl:grid-cols-4 gap-6">
+        <div className="lg:col-span-2 3xl:col-span-3 space-y-6">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-xl font-semibold tracking-tight">Service catalog</h2>
@@ -167,7 +167,7 @@ function Dashboard() {
                 <div className="h-px flex-1 bg-border" />
                 <span className="text-[10px] font-mono text-muted-foreground">{items.length}</span>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 3xl:grid-cols-4 gap-3">
                 {items.map((s) => (
                   <Card
                     key={s.id}

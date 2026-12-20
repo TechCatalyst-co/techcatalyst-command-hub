@@ -34,7 +34,7 @@ function AppLayout() {
       <AppSidebar />
       <div className="flex-1 min-w-0 flex flex-col">
         <AppHeader />
-        <main className="flex-1 px-8 py-8 max-w-[1600px] w-full mx-auto">
+        <main className="flex-1 w-full px-8 py-8 2xl:px-10">
           <Outlet />
         </main>
       </div>
