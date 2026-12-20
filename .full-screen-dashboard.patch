@@ -1,0 +1,82 @@
+diff --git a/apps/web/src/routes/_app.tsx b/apps/web/src/routes/_app.tsx
+index 5abeb3f..fd811ae 100644
+--- a/apps/web/src/routes/_app.tsx
++++ b/apps/web/src/routes/_app.tsx
+@@ -34,7 +34,7 @@ function AppLayout() {
+       <AppSidebar />
+       <div className="flex-1 min-w-0 flex flex-col">
+         <AppHeader />
+-        <main className="flex-1 px-8 py-8 max-w-[1600px] w-full mx-auto">
++        <main className="flex-1 w-full px-8 py-8 2xl:px-10">
+           <Outlet />
+         </main>
+       </div>
+diff --git a/apps/web/src/routes/_app/dashboard.tsx b/apps/web/src/routes/_app/dashboard.tsx
+index 5bcea62..913411c 100644
+--- a/apps/web/src/routes/_app/dashboard.tsx
++++ b/apps/web/src/routes/_app/dashboard.tsx
+@@ -144,8 +144,8 @@ function Dashboard() {
+       </div>
+ 
+       {/* Service catalog + alerts */}
+-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+-        <div className="lg:col-span-2 space-y-6">
++      <div className="grid grid-cols-1 lg:grid-cols-3 3xl:grid-cols-4 gap-6">
++        <div className="lg:col-span-2 3xl:col-span-3 space-y-6">
+           <div className="flex items-center justify-between">
+             <div>
+               <h2 className="text-xl font-semibold tracking-tight">Service catalog</h2>
+@@ -167,7 +167,7 @@ function Dashboard() {
+                 <div className="h-px flex-1 bg-border" />
+                 <span className="text-[10px] font-mono text-muted-foreground">{items.length}</span>
+               </div>
+-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
++              <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 3xl:grid-cols-4 gap-3">
+                 {items.map((s) => (
+                   <Card
+                     key={s.id}
+diff --git a/apps/web/src/routes/_app/services.tsx b/apps/web/src/routes/_app/services.tsx
+index d0ba0f4..2bc2a1d 100644
+--- a/apps/web/src/routes/_app/services.tsx
++++ b/apps/web/src/routes/_app/services.tsx
+@@ -108,7 +108,7 @@ function ServicesPage() {
+           <p className="text-sm text-muted-foreground">No services match the current filters.</p>
+         </Card>
+       ) : (
+-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
++        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 3xl:grid-cols-5 gap-4">
+           {filtered.map((s) => (
+             <Card
+               key={s.id}
+diff --git a/apps/web/src/styles.css b/apps/web/src/styles.css
+index f5cb24c..5c3e326 100644
+--- a/apps/web/src/styles.css
++++ b/apps/web/src/styles.css
+@@ -11,6 +11,7 @@
+  */
+ 
+ @theme inline {
++  --breakpoint-3xl: 137.5rem; /* 2200px: wall displays */
+   --radius-sm: calc(var(--radius) - 4px);
+   --radius-md: calc(var(--radius) - 2px);
+   --radius-lg: var(--radius);
+@@ -134,6 +135,19 @@
+     -webkit-font-smoothing: antialiased;
+   }
+ 
++  /* Wall displays: scale rem-based sizes up so text stays readable from
++     across a conference room on 1440p and 4K screens. */
++  @media (min-width: 2400px) {
++    html {
++      font-size: 20px;
++    }
++  }
++  @media (min-width: 3200px) {
++    html {
++      font-size: 24px;
++    }
++  }
++
+   ::selection {
+     background-color: oklch(0.82 0.15 210 / 0.3);
+   }

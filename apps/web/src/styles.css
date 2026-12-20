@@ -11,6 +11,7 @@
  */
 
 @theme inline {
+  --breakpoint-3xl: 137.5rem; /* 2200px: wall displays */
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -132,6 +133,19 @@
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+  }
+
+  /* Wall displays: scale rem-based sizes up so text stays readable from
+     across a conference room on 1440p and 4K screens. */
+  @media (min-width: 2400px) {
+    html {
+      font-size: 20px;
+    }
+  }
+  @media (min-width: 3200px) {
+    html {
+      font-size: 24px;
+    }
   }
 
   ::selection {
