@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { RoleBadge } from "@/components/brand/StatusBadge";
 import { authClient } from "@/lib/auth-client";
@@ -124,9 +125,8 @@ function AccountPage() {
         {step === "password" && (
           <form onSubmit={enabled ? disable : startEnable} className="space-y-3">
             <Label htmlFor="pw">Confirm your password</Label>
-            <Input
+            <PasswordInput
               id="pw"
-              type="password"
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}

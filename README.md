@@ -1,4 +1,4 @@
-# TechCatalyst Command Center
+# TechCatalyst Command Hub
 
 [![CI (main)](https://github.com/TechCatalyst-co/techcatalyst-command-center/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/TechCatalyst-co/techcatalyst-command-center/actions/workflows/ci.yml?query=branch%3Amain)
 [![CI (development)](https://github.com/TechCatalyst-co/techcatalyst-command-center/actions/workflows/ci.yml/badge.svg?branch=development)](https://github.com/TechCatalyst-co/techcatalyst-command-center/actions/workflows/ci.yml?query=branch%3Adevelopment)
