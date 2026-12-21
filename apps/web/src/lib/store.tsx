@@ -1,5 +1,5 @@
 /**
- * App data provider backed by the Command Center API.
+ * App data provider backed by the Command Hub API.
  *
  * The API is authoritative for authentication, permissions and tenancy; this
  * provider only caches what the signed-in user may see and exposes actions

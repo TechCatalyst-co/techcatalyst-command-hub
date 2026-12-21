@@ -29,7 +29,7 @@ export function createAuth({ env, db, client, mailer, logger }: AuthDeps) {
   const webUrl = env.WEB_ORIGINS[0]!;
 
   return betterAuth({
-    appName: "TechCatalyst Command Center",
+    appName: "TechCatalyst Command Hub",
     baseURL: env.API_URL,
     basePath: "/api/auth",
     secret: env.BETTER_AUTH_SECRET,
@@ -111,7 +111,7 @@ export function createAuth({ env, db, client, mailer, logger }: AuthDeps) {
       ipAddress: { ipAddressHeaders: ["x-client-ip"] },
     },
 
-    plugins: [twoFactor({ issuer: "TechCatalyst Command Center" })],
+    plugins: [twoFactor({ issuer: "TechCatalyst Command Hub" })],
 
     hooks: {
       before: createAuthMiddleware(async (ctx) => {

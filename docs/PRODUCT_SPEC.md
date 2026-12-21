@@ -1,4 +1,4 @@
-# TechCatalyst Command Center
+# TechCatalyst Command Hub
 
 Build a production-quality SaaS Admin Hub for TechCatalyst called “TechCatalyst Command Hub.”
 

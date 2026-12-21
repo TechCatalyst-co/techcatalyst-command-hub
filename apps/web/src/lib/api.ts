@@ -1,4 +1,4 @@
-/** Base URL of the Command Center API (Render). Set VITE_API_URL per environment. */
+/** Base URL of the Command Hub API (Render). Set VITE_API_URL per environment. */
 export const API_URL: string = (import.meta.env.VITE_API_URL ?? "http://localhost:8080").replace(
   /\/$/,
   "",
@@ -34,7 +34,7 @@ export async function api<T>(
       body: init.body === undefined ? undefined : JSON.stringify(init.body),
     });
   } catch {
-    throw new ApiError(0, "Can't reach the Command Center API. Check your connection.");
+    throw new ApiError(0, "Can't reach the Command Hub API. Check your connection.");
   }
   const data = (await res.json().catch(() => ({}))) as { error?: string; message?: string };
   if (!res.ok) {

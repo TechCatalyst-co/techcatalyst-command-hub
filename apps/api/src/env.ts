@@ -27,7 +27,7 @@ const envSchema = z
     /** At least 32 random characters: `openssl rand -base64 48`. */
     BETTER_AUTH_SECRET: z.string().min(32),
     RESEND_API_KEY: z.string().startsWith("re_").optional(),
-    EMAIL_FROM: z.string().min(3).default("TechCatalyst Command Center <no-reply@techcatalyst.co>"),
+    EMAIL_FROM: z.string().min(3).default("TechCatalyst Command Hub <no-reply@techcatalyst.co>"),
     /**
      * Header carrying the real client IP, set by the platform's edge and not
      * forgeable by clients. Used for login rate limits and the audit log.
