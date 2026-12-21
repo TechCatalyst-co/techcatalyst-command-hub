@@ -79,6 +79,7 @@ interface StoreActions {
   /** Re-fetches services (the Health page polls this for automated check results). */
   reloadServices: () => Promise<void>;
   markNotificationRead: (id: string) => Promise<void>;
+  markAllNotificationsRead: () => Promise<void>;
   addNotification: (n: {
     title: string;
     message: string;
@@ -346,6 +347,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     await attempt(() => api(`/v1/notifications/${id}/read`, { method: "POST" }));
   }, []);
 
+  const markAllNotificationsRead: StoreActions["markAllNotificationsRead"] = useCallback(async () => {
+    setData((d) => ({
+      ...d,
+      notifications: d.notifications.map((notification) => ({ ...notification, isRead: true })),
+    }));
+    await attempt(() => api("/v1/notifications/read-all", { method: "POST" }));
+  }, []);
+
   const addNotification: StoreActions["addNotification"] = useCallback(async (n) => {
     const res = await attempt(() =>
       api<{ notification: AppNotification }>("/v1/notifications", { method: "POST", body: n }),
@@ -378,6 +387,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       reloadNotifications,
       reloadServices: pollServices,
       markNotificationRead,
+      markAllNotificationsRead,
       addNotification,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- actions are stable or listed via data
