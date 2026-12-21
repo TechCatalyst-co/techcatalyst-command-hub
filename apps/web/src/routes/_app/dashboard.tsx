@@ -88,7 +88,9 @@ function Dashboard() {
               variant="outline"
               className="border-border bg-surface/40 hover:bg-white/[0.04]"
             >
-              <Link to="/registry/new">Onboard service</Link>
+              <Link to="/services" search={{ add: true }}>
+                Onboard service
+              </Link>
             </Button>
           </div>
         </div>
@@ -127,14 +129,15 @@ function Dashboard() {
       {/* Quick actions */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {[
-          { label: "Add service", to: "/registry/new" as const },
+          { label: "Add service", to: "/services" as const, search: { add: true } },
           { label: "Invite user", to: "/users" as const },
           { label: "Health monitor", to: "/health" as const },
           { label: "Audit logs", to: "/audit" as const },
         ].map((q) => (
           <Link
-            key={q.to}
+            key={q.label}
             to={q.to}
+            search={"search" in q ? q.search : undefined}
             className="group rounded-xl border border-border bg-surface/40 p-4 flex items-center justify-between hover:border-glow/30 hover:bg-surface transition-all"
           >
             <span className="text-sm font-medium">{q.label}</span>

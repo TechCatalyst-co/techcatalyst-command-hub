@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Bell, Plus } from "lucide-react";
+import { Bell, Check, CheckCheck, Plus } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -33,8 +33,14 @@ export const Route = createFileRoute("/_app/notifications")({
 });
 
 function NotificationsPage() {
-  const { notifications, markNotificationRead, addNotification, reloadNotifications, currentUser } =
-    useStore();
+  const {
+    notifications,
+    markNotificationRead,
+    markAllNotificationsRead,
+    addNotification,
+    reloadNotifications,
+    currentUser,
+  } = useStore();
   useEffect(() => {
     void reloadNotifications();
   }, [reloadNotifications]);
@@ -46,6 +52,7 @@ function NotificationsPage() {
 
   const canCreate =
     currentUser && (currentUser.role === "super_admin" || currentUser.role === "platform_admin");
+  const unreadCount = notifications.filter((notification) => !notification.isRead).length;
 
   return (
     <div className="space-y-8">
@@ -54,7 +61,13 @@ function NotificationsPage() {
         title="Notifications"
         description="System events, security notices, and operational updates."
         actions={
-          canCreate ? (
+          <div className="flex gap-2">
+          {unreadCount > 0 && (
+            <Button variant="outline" onClick={() => void markAllNotificationsRead()}>
+              <CheckCheck className="size-4 mr-1" /> Mark all read
+            </Button>
+          )}
+          {canCreate ? (
             <Dialog open={open} onOpenChange={setOpen}>
               <DialogTrigger asChild>
                 <Button className="bg-foreground text-background hover:bg-glow">
@@ -144,7 +157,8 @@ function NotificationsPage() {
                 </DialogFooter>
               </DialogContent>
             </Dialog>
-          ) : undefined
+          ) : null}
+          </div>
         }
       />
 
@@ -156,11 +170,10 @@ function NotificationsPage() {
       ) : (
         <Card className="bg-surface/60 border-border divide-y divide-border">
           {notifications.map((n) => (
-            <button
+            <div
               key={n.id}
-              onClick={() => markNotificationRead(n.id)}
               className={cn(
-                "w-full text-left p-4 flex items-start gap-4 hover:bg-white/[0.02] transition-colors",
+                "w-full text-left p-4 flex items-start gap-4 transition-colors",
                 !n.isRead && "bg-glow/[0.02]",
               )}
             >
@@ -187,11 +200,17 @@ function NotificationsPage() {
                 </span>
               </div>
               {!n.isRead && (
-                <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-glow shrink-0 mt-1">
-                  New
-                </span>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-glow shrink-0"
+                  onClick={() => void markNotificationRead(n.id)}
+                  aria-label={`Mark ${n.title} as read`}
+                >
+                  <Check className="size-4 mr-1" /> Mark read
+                </Button>
               )}
-            </button>
+            </div>
           ))}
         </Card>
       )}
