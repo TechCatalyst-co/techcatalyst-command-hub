@@ -1,10 +1,10 @@
 # Deployment
 
-| Piece    | Host          | Domain                              |
-| -------- | ------------- | ----------------------------------- |
-| Web      | Netlify       | `commandcenter.techcatalyst.co`     |
-| API      | Render        | `api.commandcenter.techcatalyst.co` |
-| Database | MongoDB Atlas | private, reached only by the API    |
+| Piece    | Host          | Domain                           |
+| -------- | ------------- | -------------------------------- |
+| Web      | Netlify       | `commandhub.techcatalyst.co`     |
+| API      | Render        | `api.commandhub.techcatalyst.co` |
+| Database | MongoDB Atlas | private, reached only by the API |
 
 Both hostnames sit under `techcatalyst.co`, so session cookies set by the API are same-site for the web app and work without third-party cookies.
 
@@ -30,7 +30,7 @@ Indexes and the `healthChecks` time-series collection are created automatically 
 1. Render dashboard → _New_ → _Blueprint_ → pick this repo. It reads [`render.yaml`](../render.yaml).
 2. When prompted, set `MONGODB_URI` (the only secret).
 3. After the first deploy, check `https://<service>.onrender.com/healthz` and `/readyz` (the latter confirms Atlas is reachable).
-4. Add the custom domain `api.commandcenter.techcatalyst.co` and create the CNAME Render shows you.
+4. Add the custom domain `api.commandhub.techcatalyst.co` and create the CNAME Render shows you.
 5. **Create the first Super Admin** from the service's _Shell_ tab:
 
    ```bash
@@ -60,7 +60,7 @@ To run one round locally against your `.env` database: `npm run build -w @techca
 
 1. _Add new site_ → _Import from Git_ → this repo.
 2. **Base directory:** `apps/web`. Build command and publish directory come from [`apps/web/netlify.toml`](../apps/web/netlify.toml).
-3. Add the custom domain `commandcenter.techcatalyst.co` and create the DNS record Netlify shows you.
+3. Add the custom domain `commandhub.techcatalyst.co` and create the DNS record Netlify shows you.
 4. `VITE_API_URL` is set in `netlify.toml`. Security headers (CSP, HSTS, frame denial) are set there too. If the API hostname changes, update `VITE_API_URL` and `connect-src` there, and `WEB_ORIGINS` / `API_URL` on Render.
 
 ## 5. Retire the old deployment

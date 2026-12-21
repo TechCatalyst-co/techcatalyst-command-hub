@@ -28,9 +28,9 @@ services:
       - key: MONGODB_DB
         value: command_center
       - key: WEB_ORIGINS
-        value: https://commandcenter.techcatalyst.co
+        value: https://commandhub.techcatalyst.co
       - key: API_URL
-        value: https://api.commandcenter.techcatalyst.co
+        value: https://api.commandhub.techcatalyst.co
       - key: EMAIL_FROM
         value: TechCatalyst Command Hub <no-reply@techcatalyst.co>
       - key: CLIENT_IP_HEADER
@@ -42,7 +42,7 @@ services:
       - key: RESEND_API_KEY
         sync: false
     domains:
-      - api.commandcenter.techcatalyst.co
+      - api.commandhub.techcatalyst.co
 
   # Probes every active service once a minute and records uptime/latency.
   # Shares the API's MongoDB; set MONGODB_URI in the dashboard for this job too.

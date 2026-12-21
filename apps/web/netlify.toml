@@ -9,9 +9,8 @@
   NODE_VERSION = "22"
   # VITE_API_URL (public base URL of the API on Render, baked into the client
   # bundle at build time) is set per site in the Netlify UI, because values set
-  # here override the UI and the production and staging sites need different ones:
-  #   production: https://api.commandcenter.techcatalyst.co
-  #   staging:    https://api.staging.commandcenter.techcatalyst.co
+  # here override the UI and each site may need a different one:
+  #   production: https://api.commandhub.techcatalyst.co
 
 [[headers]]
   for = "/*"
@@ -23,7 +22,7 @@
     Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
     Cross-Origin-Opener-Policy = "same-origin"
     # 'unsafe-inline' for scripts is needed by SSR hydration until nonces are wired (tracked in the plan).
-    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://api.commandcenter.techcatalyst.co https://api.staging.commandcenter.techcatalyst.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://api.commandhub.techcatalyst.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests"
 
 [[headers]]
   for = "/assets/*"
