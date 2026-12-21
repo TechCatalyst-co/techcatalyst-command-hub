@@ -347,13 +347,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     await attempt(() => api(`/v1/notifications/${id}/read`, { method: "POST" }));
   }, []);
 
-  const markAllNotificationsRead: StoreActions["markAllNotificationsRead"] = useCallback(async () => {
-    setData((d) => ({
-      ...d,
-      notifications: d.notifications.map((notification) => ({ ...notification, isRead: true })),
-    }));
-    await attempt(() => api("/v1/notifications/read-all", { method: "POST" }));
-  }, []);
+  const markAllNotificationsRead: StoreActions["markAllNotificationsRead"] =
+    useCallback(async () => {
+      setData((d) => ({
+        ...d,
+        notifications: d.notifications.map((notification) => ({ ...notification, isRead: true })),
+      }));
+      await attempt(() => api("/v1/notifications/read-all", { method: "POST" }));
+    }, []);
 
   const addNotification: StoreActions["addNotification"] = useCallback(async (n) => {
     const res = await attempt(() =>
