@@ -62,102 +62,102 @@ function NotificationsPage() {
         description="System events, security notices, and operational updates."
         actions={
           <div className="flex gap-2">
-          {unreadCount > 0 && (
-            <Button variant="outline" onClick={() => void markAllNotificationsRead()}>
-              <CheckCheck className="size-4 mr-1" /> Mark all read
-            </Button>
-          )}
-          {canCreate ? (
-            <Dialog open={open} onOpenChange={setOpen}>
-              <DialogTrigger asChild>
-                <Button className="bg-foreground text-background hover:bg-glow">
-                  <Plus className="size-4 mr-1" />
-                  New notice
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="bg-surface border-border">
-                <DialogHeader>
-                  <DialogTitle>Create a notification</DialogTitle>
-                </DialogHeader>
-                <div className="space-y-4">
-                  <div>
-                    <Label>Title</Label>
-                    <Input
-                      value={title}
-                      onChange={(e) => setTitle(e.target.value)}
-                      className="mt-2 bg-background/40"
-                    />
-                  </div>
-                  <div>
-                    <Label>Message</Label>
-                    <Textarea
-                      value={message}
-                      onChange={(e) => setMessage(e.target.value)}
-                      className="mt-2 bg-background/40"
-                      rows={3}
-                    />
-                  </div>
-                  <div className="grid grid-cols-2 gap-3">
+            {unreadCount > 0 && (
+              <Button variant="outline" onClick={() => void markAllNotificationsRead()}>
+                <CheckCheck className="size-4 mr-1" /> Mark all read
+              </Button>
+            )}
+            {canCreate ? (
+              <Dialog open={open} onOpenChange={setOpen}>
+                <DialogTrigger asChild>
+                  <Button className="bg-foreground text-background hover:bg-glow">
+                    <Plus className="size-4 mr-1" />
+                    New notice
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="bg-surface border-border">
+                  <DialogHeader>
+                    <DialogTitle>Create a notification</DialogTitle>
+                  </DialogHeader>
+                  <div className="space-y-4">
                     <div>
-                      <Label>Type</Label>
-                      <Select
-                        value={type}
-                        onValueChange={(v) => setType(v as AppNotification["type"])}
-                      >
-                        <SelectTrigger className="mt-2 bg-background/40">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="service_down">Service down</SelectItem>
-                          <SelectItem value="maintenance">Maintenance</SelectItem>
-                          <SelectItem value="access_change">Access change</SelectItem>
-                          <SelectItem value="service_added">Service added</SelectItem>
-                          <SelectItem value="billing">Billing</SelectItem>
-                          <SelectItem value="security">Security</SelectItem>
-                        </SelectContent>
-                      </Select>
+                      <Label>Title</Label>
+                      <Input
+                        value={title}
+                        onChange={(e) => setTitle(e.target.value)}
+                        className="mt-2 bg-background/40"
+                      />
                     </div>
                     <div>
-                      <Label>Severity</Label>
-                      <Select
-                        value={severity}
-                        onValueChange={(v) => setSeverity(v as AppNotification["severity"])}
-                      >
-                        <SelectTrigger className="mt-2 bg-background/40">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="info">Info</SelectItem>
-                          <SelectItem value="warning">Warning</SelectItem>
-                          <SelectItem value="critical">Critical</SelectItem>
-                        </SelectContent>
-                      </Select>
+                      <Label>Message</Label>
+                      <Textarea
+                        value={message}
+                        onChange={(e) => setMessage(e.target.value)}
+                        className="mt-2 bg-background/40"
+                        rows={3}
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <Label>Type</Label>
+                        <Select
+                          value={type}
+                          onValueChange={(v) => setType(v as AppNotification["type"])}
+                        >
+                          <SelectTrigger className="mt-2 bg-background/40">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="service_down">Service down</SelectItem>
+                            <SelectItem value="maintenance">Maintenance</SelectItem>
+                            <SelectItem value="access_change">Access change</SelectItem>
+                            <SelectItem value="service_added">Service added</SelectItem>
+                            <SelectItem value="billing">Billing</SelectItem>
+                            <SelectItem value="security">Security</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div>
+                        <Label>Severity</Label>
+                        <Select
+                          value={severity}
+                          onValueChange={(v) => setSeverity(v as AppNotification["severity"])}
+                        >
+                          <SelectTrigger className="mt-2 bg-background/40">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="info">Info</SelectItem>
+                            <SelectItem value="warning">Warning</SelectItem>
+                            <SelectItem value="critical">Critical</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
                     </div>
                   </div>
-                </div>
-                <DialogFooter>
-                  <Button variant="outline" onClick={() => setOpen(false)}>
-                    Cancel
-                  </Button>
-                  <Button
-                    onClick={() => {
-                      if (!title || !message) return toast.error("Title and message required.");
-                      void addNotification({ title, message, type, severity }).then((ok) => {
-                        if (!ok) return;
-                        toast.success("Notification published.");
-                        setTitle("");
-                        setMessage("");
-                        setOpen(false);
-                      });
-                    }}
-                    className="bg-foreground text-background hover:bg-glow"
-                  >
-                    Publish
-                  </Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
-          ) : null}
+                  <DialogFooter>
+                    <Button variant="outline" onClick={() => setOpen(false)}>
+                      Cancel
+                    </Button>
+                    <Button
+                      onClick={() => {
+                        if (!title || !message) return toast.error("Title and message required.");
+                        void addNotification({ title, message, type, severity }).then((ok) => {
+                          if (!ok) return;
+                          toast.success("Notification published.");
+                          setTitle("");
+                          setMessage("");
+                          setOpen(false);
+                        });
+                      }}
+                      className="bg-foreground text-background hover:bg-glow"
+                    >
+                      Publish
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+            ) : null}
           </div>
         }
       />
