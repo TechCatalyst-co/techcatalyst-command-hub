@@ -1,6 +1,7 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowUpRight, Filter, Search } from "lucide-react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Archive, ArrowUpRight, Edit3, Filter, LayoutGrid, List, Plus, Search } from "lucide-react";
 import { useMemo, useState } from "react";
+import { z } from "zod";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -12,22 +13,64 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Badge } from "@/components/ui/badge";
 import { HealthBadge, ServiceStatusBadge } from "@/components/brand/StatusBadge";
+import { ServiceFormSheet } from "@/components/services/ServiceFormSheet";
 import { useStore } from "@/lib/store";
-import { canLaunchService, canManageServices } from "@/lib/types";
+import { canLaunchService, canManageServices, ROLE_LABEL, type Service } from "@/lib/types";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_app/services")({
+  // ?add=true opens the add form directly (used by the dashboard shortcuts).
+  validateSearch: z.object({ add: z.boolean().optional().catch(undefined) }),
   head: () => ({ meta: [{ title: "Services — Command Hub" }] }),
   component: ServicesPage,
 });
 
+type View = "grid" | "table";
+
 function ServicesPage() {
-  const { services, currentUser, launchService } = useStore();
+  const { services, currentUser, launchService, archiveService } = useStore();
+  const { add } = Route.useSearch();
+  const navigate = useNavigate({ from: "/services" });
+  const manage = canManageServices(currentUser);
+
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<string>("all");
   const [status, setStatus] = useState<string>("all");
+  const [view, setView] = useState<View>("grid");
+
+  // The form sheet is open for a new service (add) or an existing one (editing).
+  const [editing, setEditing] = useState<Service | null>(null);
+  const [adding, setAdding] = useState(false);
+  const addOpen = manage && (adding || Boolean(add));
+  const sheetOpen = addOpen || editing !== null;
+
+  const closeSheet = () => {
+    setAdding(false);
+    setEditing(null);
+    if (add) void navigate({ search: {}, replace: true });
+  };
 
   const categories = useMemo(
     () => Array.from(new Set(services.map((s) => s.category))),
@@ -35,10 +78,12 @@ function ServicesPage() {
   );
 
   const filtered = services.filter((s) => {
+    const q = search.toLowerCase();
     if (
-      search &&
-      !s.name.toLowerCase().includes(search.toLowerCase()) &&
-      !s.description.toLowerCase().includes(search.toLowerCase())
+      q &&
+      !s.name.toLowerCase().includes(q) &&
+      !s.description.toLowerCase().includes(q) &&
+      !s.tags.some((t) => t.toLowerCase().includes(q))
     )
       return false;
     if (category !== "all" && s.category !== category) return false;
@@ -46,20 +91,36 @@ function ServicesPage() {
     return true;
   });
 
-  const launch = (id: string, name: string) => {
-    void launchService(id).then((ok) => ok && toast.success(`Launching ${name}…`));
+  const launch = (s: Service) => {
+    void launchService(s.id).then((ok) => ok && toast.success(`Launching ${s.name}…`));
   };
+
+  const actions = (s: Service) => (
+    <ServiceActions
+      service={s}
+      canLaunch={canLaunchService(currentUser, s)}
+      manage={manage}
+      onLaunch={() => launch(s)}
+      onEdit={() => setEditing(s)}
+      onDisable={() => {
+        void archiveService(s.id).then((ok) => ok && toast.success(`${s.name} disabled.`));
+      }}
+    />
+  );
 
   return (
     <div className="space-y-8">
       <PageHeader
         eyebrow="Catalog"
         title="Services"
-        description="Browse every SaaS platform connected to the Command Hub. Launch what you have access to."
+        description="Every platform connected to the Command Hub. Launch what you have access to, and add or edit services from here."
         actions={
-          canManageServices(currentUser) ? (
-            <Button asChild className="bg-foreground text-background hover:bg-glow">
-              <Link to="/registry/new">Add service</Link>
+          manage ? (
+            <Button
+              onClick={() => setAdding(true)}
+              className="bg-foreground text-background hover:bg-glow"
+            >
+              <Plus className="size-4 mr-1" /> Add service
             </Button>
           ) : undefined
         }
@@ -100,6 +161,19 @@ function ServicesPage() {
             <SelectItem value="disabled">Disabled</SelectItem>
           </SelectContent>
         </Select>
+        <ToggleGroup
+          type="single"
+          value={view}
+          onValueChange={(v) => v && setView(v as View)}
+          className="shrink-0"
+        >
+          <ToggleGroupItem value="grid" aria-label="Card view">
+            <LayoutGrid className="size-4" />
+          </ToggleGroupItem>
+          <ToggleGroupItem value="table" aria-label="Table view">
+            <List className="size-4" />
+          </ToggleGroupItem>
+        </ToggleGroup>
       </Card>
 
       {filtered.length === 0 ? (
@@ -107,7 +181,7 @@ function ServicesPage() {
           <Filter className="size-6 mx-auto text-muted-foreground mb-3" />
           <p className="text-sm text-muted-foreground">No services match the current filters.</p>
         </Card>
-      ) : (
+      ) : view === "grid" ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 3xl:grid-cols-5 gap-4">
           {filtered.map((s) => (
             <Card
@@ -139,20 +213,130 @@ function ServicesPage() {
               </div>
               <div className="flex items-center justify-between pt-3 border-t border-border/60">
                 <HealthBadge status={s.health} />
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  disabled={!canLaunchService(currentUser, s)}
-                  onClick={() => launch(s.id, s.name)}
-                  className="text-glow hover:text-glow hover:bg-glow/10"
-                >
-                  Launch <ArrowUpRight className="size-3.5 ml-1" />
-                </Button>
+                {actions(s)}
               </div>
             </Card>
           ))}
         </div>
+      ) : (
+        <Card className="bg-surface/60 border-border overflow-hidden">
+          <Table>
+            <TableHeader>
+              <TableRow className="border-border hover:bg-transparent">
+                {["Service", "Category", "Status", "Health", "Env", "Required role"].map((h) => (
+                  <TableHead key={h} className="text-[10px] font-mono uppercase tracking-widest">
+                    {h}
+                  </TableHead>
+                ))}
+                <TableHead className="text-[10px] font-mono uppercase tracking-widest text-right">
+                  Actions
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filtered.map((s) => (
+                <TableRow key={s.id} className="border-border hover:bg-white/[0.02]">
+                  <TableCell>
+                    <p className="font-medium text-foreground">{s.name}</p>
+                    <p className="text-xs text-muted-foreground line-clamp-1">{s.description}</p>
+                  </TableCell>
+                  <TableCell className="text-sm">{s.category}</TableCell>
+                  <TableCell>
+                    <ServiceStatusBadge status={s.status} />
+                  </TableCell>
+                  <TableCell>
+                    <HealthBadge status={s.health} />
+                  </TableCell>
+                  <TableCell>
+                    <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+                      {s.environment}
+                    </span>
+                  </TableCell>
+                  <TableCell className="text-xs text-muted-foreground">
+                    {ROLE_LABEL[s.requiredRole]}
+                  </TableCell>
+                  <TableCell className="text-right">{actions(s)}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </Card>
       )}
+
+      {manage && (
+        <ServiceFormSheet
+          open={sheetOpen}
+          onOpenChange={(o) => !o && closeSheet()}
+          service={editing}
+        />
+      )}
+    </div>
+  );
+}
+
+function ServiceActions({
+  service,
+  canLaunch,
+  manage,
+  onLaunch,
+  onEdit,
+  onDisable,
+}: {
+  service: Service;
+  canLaunch: boolean;
+  manage: boolean;
+  onLaunch: () => void;
+  onEdit: () => void;
+  onDisable: () => void;
+}) {
+  return (
+    <div className="flex items-center justify-end gap-1">
+      {manage && (
+        <Button variant="ghost" size="sm" onClick={onEdit} aria-label={`Edit ${service.name}`}>
+          <Edit3 className="size-3.5" />
+        </Button>
+      )}
+      {manage && service.status !== "disabled" && (
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-alert hover:text-alert"
+              aria-label={`Disable ${service.name}`}
+            >
+              <Archive className="size-3.5" />
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent className="bg-surface border-border">
+            <AlertDialogHeader>
+              <AlertDialogTitle>Disable {service.name}?</AlertDialogTitle>
+              <AlertDialogDescription>
+                This service will be hidden from launch. The audit log will record this action. You
+                can re-enable it later from edit.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                className="bg-alert text-destructive-foreground hover:bg-alert/90"
+                onClick={onDisable}
+              >
+                Disable service
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      )}
+      <Button
+        size="sm"
+        variant="ghost"
+        disabled={!canLaunch}
+        onClick={onLaunch}
+        className="text-glow hover:text-glow hover:bg-glow/10"
+      >
+        Launch <ArrowUpRight className="size-3.5 ml-1" />
+      </Button>
     </div>
   );
 }

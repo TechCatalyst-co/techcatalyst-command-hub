@@ -3,10 +3,8 @@ import {
   Activity,
   Bell,
   FileClock,
-  Gauge,
   KeyRound,
   LayoutDashboard,
-  PlusCircle,
   Settings,
   ShieldCheck,
   SquareStack,
@@ -14,13 +12,7 @@ import {
 } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { useStore } from "@/lib/store";
-import {
-  ROLE_LABEL,
-  canManageServices,
-  canManageSettings,
-  canManageUsers,
-  canViewAuditLogs,
-} from "@/lib/types";
+import { ROLE_LABEL, canManageSettings, canManageUsers, canViewAuditLogs } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 interface NavItem {
@@ -38,18 +30,6 @@ export function AppSidebar() {
   const primary: NavItem[] = [
     { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
     { to: "/services", label: "Services", icon: SquareStack },
-    {
-      to: "/registry",
-      label: "Service Registry",
-      icon: Gauge,
-      visible: canManageServices(currentUser),
-    },
-    {
-      to: "/registry/new",
-      label: "Add Service",
-      icon: PlusCircle,
-      visible: canManageServices(currentUser),
-    },
   ];
   const ops: NavItem[] = [
     { to: "/health", label: "Health Monitor", icon: Activity },
