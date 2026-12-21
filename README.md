@@ -1,7 +1,7 @@
 # TechCatalyst Command Center
-Main:
+_Main:_
 [![CI (main)](https://github.com/TechCatalyst-co/techcatalyst-command-center/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/TechCatalyst-co/techcatalyst-command-center/actions/workflows/ci.yml?query=branch%3Amain)
-Development:
+_Development:_
 [![CI (development)](https://github.com/TechCatalyst-co/techcatalyst-command-center/actions/workflows/ci.yml/badge.svg?branch=development)](https://github.com/TechCatalyst-co/techcatalyst-command-center/actions/workflows/ci.yml?query=branch%3Adevelopment)
 
 Central hub for monitoring and launching every service and website TechCatalyst hosts or maintains.
