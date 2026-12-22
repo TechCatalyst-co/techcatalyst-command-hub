@@ -6,8 +6,11 @@ import {
   canManageServices,
   canManageSettings,
   hasRole,
+  ROLE_RANK,
+  serviceAccessBasis,
   type Profile,
   type Service,
+  type UserRole,
 } from "./domain";
 
 const user = (role: Profile["role"], status: Profile["status"] = "active"): Profile => ({
@@ -71,6 +74,30 @@ describe("canLaunchService", () => {
     const svc = service({ accessType: "admin_only", requiredRole: "read_only" });
     expect(canLaunchService(user("support_admin"), svc)).toBe(false);
     expect(canLaunchService(user("platform_admin"), svc)).toBe(true);
+  });
+});
+
+describe("serviceAccessBasis", () => {
+  it("explains what decides access", () => {
+    const assigned = { ...user("support_admin"), assignedServiceIds: ["s1"] };
+    expect(serviceAccessBasis(user("platform_admin"), service())).toBe("role");
+    expect(serviceAccessBasis(assigned, service())).toBe("assigned");
+    expect(serviceAccessBasis(user("support_admin"), service())).toBe("unassigned");
+    expect(serviceAccessBasis({ ...assigned, role: "read_only" }, service())).toBe("role_too_low");
+    expect(serviceAccessBasis(assigned, service({ accessType: "admin_only" }))).toBe("admin_only");
+  });
+
+  it("always agrees with canLaunchService", () => {
+    const roles = Object.keys(ROLE_RANK) as UserRole[];
+    for (const role of roles)
+      for (const requiredRole of roles)
+        for (const accessType of ["direct", "admin_only"] as const)
+          for (const assignedServiceIds of [[], ["s1"]]) {
+            const u = { ...user(role), assignedServiceIds };
+            const s = service({ requiredRole, accessType });
+            const reachable = ["role", "assigned"].includes(serviceAccessBasis(u, s));
+            expect(reachable).toBe(canLaunchService(u, s));
+          }
   });
 });
 

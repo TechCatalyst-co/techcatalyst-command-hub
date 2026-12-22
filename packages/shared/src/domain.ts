@@ -212,6 +212,26 @@ export function canLaunchService(user: Profile | null, service: Service): boolea
   return hasRole(user, "platform_admin") || user.assignedServiceIds.includes(service.id);
 }
 
+/**
+ * Why a user can or can't reach a service, ignoring account and service status:
+ * - `role`: the role reaches every service, no assignment needed
+ * - `assigned` / `unassigned`: the per-user assignment decides
+ * - `role_too_low` / `admin_only`: the role blocks it, even with an assignment
+ */
+export type ServiceAccessBasis = "role" | "assigned" | "unassigned" | "role_too_low" | "admin_only";
+
+export function serviceAccessBasis(
+  user: Pick<Profile, "role" | "assignedServiceIds">,
+  service: Pick<Service, "id" | "accessType" | "requiredRole">,
+): ServiceAccessBasis {
+  const rank = ROLE_RANK[user.role];
+  const isAdmin = rank >= ROLE_RANK.platform_admin;
+  if (service.accessType === "admin_only") return isAdmin ? "role" : "admin_only";
+  if (rank < ROLE_RANK[service.requiredRole]) return "role_too_low";
+  if (isAdmin) return "role";
+  return user.assignedServiceIds.includes(service.id) ? "assigned" : "unassigned";
+}
+
 /** Roles an actor may grant: never above their own, super_admin only by super_admin. */
 export function canAssignRole(actor: Profile | null, role: UserRole): boolean {
   if (!actor || !hasRole(actor, "platform_admin")) return false;
