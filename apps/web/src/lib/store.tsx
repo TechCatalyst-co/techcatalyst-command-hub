@@ -42,6 +42,15 @@ export type SessionState = "loading" | "signed_out" | "mfa_enrolment_required" |
 export type SignInResult =
   { ok: true } | { ok: false; error: string } | { ok: false; twoFactor: true; error?: undefined };
 
+export interface ServiceAccessChange {
+  userId: string;
+  serviceId: string;
+  grant: boolean;
+}
+
+/** Access changes are one request each; this many run at a time. */
+const ACCESS_SAVE_CONCURRENCY = 6;
+
 interface StoreState {
   session: SessionState;
   tenant: Tenant | null;
@@ -70,7 +79,8 @@ interface StoreActions {
   resendInvite: (id: string) => Promise<boolean>;
   updateUser: (id: string, patch: UserPatch) => Promise<boolean>;
   toggleUserStatus: (id: string) => Promise<boolean>;
-  toggleServiceAccess: (userId: string, serviceId: string) => Promise<boolean>;
+  /** Saves a batch of access changes and returns the ones that failed. */
+  saveServiceAccess: (changes: ServiceAccessChange[]) => Promise<ServiceAccessChange[]>;
   updateTenant: (patch: TenantPatch) => Promise<boolean>;
   loadMoreAudit: () => Promise<void>;
   /** Re-fetches the newest audit entries (pages call this on open). */
@@ -285,18 +295,51 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [data.profiles, updateUser],
   );
 
-  const toggleServiceAccess: StoreActions["toggleServiceAccess"] = useCallback(
-    async (userId, serviceId) => {
-      const target = data.profiles.find((p) => p.id === userId);
-      const has = target?.assignedServiceIds.includes(serviceId);
-      const res = await attempt(() =>
-        api(`/v1/users/${userId}/services/${serviceId}`, { method: has ? "DELETE" : "PUT" }),
-      );
-      if (res) await reloadUsers();
-      return Boolean(res);
-    },
-    [data.profiles],
-  );
+  const saveServiceAccess: StoreActions["saveServiceAccess"] = useCallback(async (changes) => {
+    const queue = [...changes];
+    const saved: ServiceAccessChange[] = [];
+    const failed: ServiceAccessChange[] = [];
+    let firstError: unknown;
+    const worker = async () => {
+      for (let change = queue.shift(); change; change = queue.shift()) {
+        try {
+          await api(`/v1/users/${change.userId}/services/${change.serviceId}`, {
+            method: change.grant ? "PUT" : "DELETE",
+          });
+          saved.push(change);
+        } catch (e) {
+          firstError ??= e;
+          failed.push(change);
+        }
+      }
+    };
+    await Promise.all(Array.from({ length: ACCESS_SAVE_CONCURRENCY }, worker));
+
+    // Apply what was saved locally instead of re-downloading every user.
+    const byUser = new Map<string, ServiceAccessChange[]>();
+    for (const change of saved) {
+      byUser.set(change.userId, [...(byUser.get(change.userId) ?? []), change]);
+    }
+    setData((d) => ({
+      ...d,
+      profiles: d.profiles.map((p) => {
+        const userChanges = byUser.get(p.id);
+        if (!userChanges) return p;
+        const ids = new Set(p.assignedServiceIds);
+        for (const { serviceId, grant } of userChanges) {
+          if (grant) ids.add(serviceId);
+          else ids.delete(serviceId);
+        }
+        return { ...p, assignedServiceIds: [...ids] };
+      }),
+    }));
+    if (failed.length > 0) {
+      toast.error(`${failed.length} of ${changes.length} access changes weren't saved.`, {
+        description: firstError instanceof Error ? firstError.message : undefined,
+      });
+    }
+    return failed;
+  }, []);
 
   const updateTenant: StoreActions["updateTenant"] = useCallback(async (body) => {
     const res = await attempt(() =>
@@ -381,7 +424,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       resendInvite,
       updateUser,
       toggleUserStatus,
-      toggleServiceAccess,
+      saveServiceAccess,
       updateTenant,
       loadMoreAudit,
       reloadAudit,
@@ -392,7 +435,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       addNotification,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- actions are stable or listed via data
-    [session, data, toggleUserStatus, toggleServiceAccess, loadMoreAudit],
+    [session, data, toggleUserStatus, loadMoreAudit],
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
